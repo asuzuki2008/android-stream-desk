@@ -4,7 +4,7 @@
 
 | 順序 | 作業 | 依存先 | 完了の判定 | 現在 |
 |---|---|---|---|---|
-| 1 | GitHubフォークと開発ブランチ | GitHubログイン | 上流が `aniadev/android-stream-desk` のフォークを作り、ローカルの `origin` に登録する | 上流 `bb4fe57` を取得し、ローカルブランチを作成。GitHubは認証待ち |
+| 1 | GitHubフォークと開発ブランチ | GitHubログイン | 上流が `aniadev/android-stream-desk` のフォークを作り、ローカルの `origin` に登録する | 完了。[開発用フォーク](https://github.com/asuzuki2008/android-stream-desk)を `origin`、上流を `upstream` に登録 |
 | 2 | Windowsホスト | 上流コード | EXEをビルドし、Windowsで設定画面を開いてアプリ起動ボタンを保存し、APK接続用QRを表示する | 既存ホストの画面ビルドとJSテスト成功。EXEと実機確認は未実施 |
 | 3 | Flutter製Androidクライアント | ホストのQR・WebSocket仕様 | QR → 認証 → ページ表示 → ボタンID送信が動く。認証失敗・切断時はボタンを無効にする | 実装済み。静的解析とローカル通信テスト成功。APK・カメラ実機確認は未実施 |
 | 4 | 初回の配布用テストビルド | 1〜3 | 同一コミットからWindows EXEとAndroidデバッグAPKを取得する | 2ジョブのGitHub Actionsを追加。フォークでの実行待ち |

@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/windows-android]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 permissions:
   contents: read
