@@ -42,6 +42,79 @@ const layoutStore = useLayoutStore();
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "grid": {
+        "title": "ボタンの配置",
+        "desc": "スマホに表示する行と列を選びます",
+        "rows": "行",
+        "cols": "列"
+      },
+      "connection": {
+        "title": "スマホを接続（QR）",
+        "apkTab": "Android",
+        "webTab": "ブラウザ",
+        "apkLanIp": "Androidアプリで読み取ってください",
+        "copy": "コピー",
+        "notReady": "準備中",
+        "bindError": "接続エラー",
+        "apkConnectionModalTitle": "スマホ接続用QR",
+        "zoomTitle": "QRを拡大",
+        "serverStartingUp": "ホストを起動しています",
+        "wsFirewallDetail": "ポートまたはファイアウォールを確認してください。"
+      },
+      "keyConfig": {
+        "title": "ボタン設定",
+        "desc": "選択したボタンの表示と動作を編集します",
+        "copy": "コピー",
+        "paste": "貼り付け",
+        "dup": "複製",
+        "labelText": "ボタン名",
+        "iconColor": "アイコンと色",
+        "upload": "画像を選ぶ",
+        "searchIconsPlaceholder": "アイコンを検索",
+        "noIconsFound": "該当するアイコンがありません",
+        "buttonType": "ボタンの種類",
+        "action": "操作",
+        "monitor": "モニター",
+        "displayedData": "表示する情報",
+        "cpuUsage": "CPU使用率",
+        "ramUsage": "メモリ使用率",
+        "actionType": "実行する操作",
+        "updateEvery": "更新間隔（秒）"
+      },
+      "shortcutTab": {
+        "label": "ショートカットキー",
+        "record": "キーを記録",
+        "quickPresets": "候補から選ぶ",
+        "apply": "適用"
+      },
+      "mediaTab": {
+        "systemCommand": "操作",
+        "playPause": "再生／一時停止",
+        "volumeUp": "音量を上げる",
+        "volumeDown": "音量を下げる",
+        "mute": "ミュート",
+        "nextTrack": "次の曲",
+        "prevTrack": "前の曲"
+      },
+      "appTab": {
+        "winPathLabel": "実行ファイルのパス",
+        "browseApps": "インストール済みアプリから選ぶ",
+        "quickAppSelect": "よく使うアプリ",
+        "help": "ヘルプ"
+      },
+      "commandTab": {
+        "shellCommand": "コマンド",
+        "viewExamples": "入力例"
+      },
+      "linkTab": {
+        "websiteUrl": "リンク先URL",
+        "testOpen": "試しに開く"
+      },
+      "emptyState": {
+        "selectKeyHint": "編集するボタンを選んでください"
+      }
+    },
     en: {
       grid: {
         title: 'Grid Size',

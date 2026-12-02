@@ -5,6 +5,29 @@ import { Icon } from '@iconify/vue';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "checklist": {
+        "title": "初期設定",
+        "hidePermanently": "次回から表示しない",
+        "dismiss": "閉じる",
+        "startWithSystem": {
+          "title": "自動起動",
+          "desc": "Windows起動時にホストを開きます"
+        },
+        "firewall": {
+          "title": "ネットワークの確認",
+          "desc": "スマホとPCを同じWi-Fiに接続します"
+        },
+        "webClient": {
+          "title": "ブラウザ接続",
+          "desc": "ブラウザ版を使う場合に設定します"
+        },
+        "scanQr": {
+          "title": "QRを読む",
+          "desc": "Androidアプリから接続します"
+        }
+      }
+    },
     en: {
       checklist: {
         title: 'Companion setup checklist',

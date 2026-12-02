@@ -9,6 +9,14 @@ import { Icon } from '@iconify/vue';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "preview": {
+        "modelLabel": "デッキ",
+        "pageNumber": "ページ {number}",
+        "removePage": "ページを削除",
+        "addNewPage": "ページを追加"
+      }
+    },
     en: {
       preview: {
         modelLabel: 'Realistic touch Stream Desk model',

@@ -1,3 +1,4 @@
+import { buildIcon, getIcon } from '@iconify/vue';
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { Layout, ButtonConfig, Page } from '../types';
@@ -377,7 +378,16 @@ export const useLayoutStore = defineStore('layout', () => {
       // @ts-ignore
       if (window.__TAURI_INTERNALS__) {
         import('@tauri-apps/api/core').then(({ invoke }) => {
-          invoke('save_layout_config', { layout: layout.value })
+          const withArtwork = (button: ButtonConfig) => {
+            const icon = button.icon && getIcon(button.icon);
+            if (!icon) return button;
+            const { attributes, body } = buildIcon(icon);
+            return { ...button, mobileSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${attributes.viewBox}">${body}</svg>` };
+          };
+          const snapshot = layout.value;
+          const layoutWithArtwork = { ...snapshot, buttons: snapshot.buttons.map(withArtwork),
+            pages: snapshot.pages?.map(page => ({ ...page, buttons: page.buttons.map(withArtwork) })) };
+          invoke('save_layout_config', { layout: layoutWithArtwork })
             .then(() => console.log('Saved config to AppData'))
             .catch(console.error);
         });

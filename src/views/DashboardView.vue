@@ -20,6 +20,7 @@ import GuideCenterModal from '../components/GuideCenterModal.vue';
 import TopNavHudHeader from '../components/dashboard/TopNavHudHeader.vue';
 import AccessibilityRecoveryPanel from '../components/dashboard/AccessibilityRecoveryPanel.vue';
 import LeftSideBar from '../components/dashboard/LeftSideBar.vue';
+import QuickDeck from '../components/dashboard/QuickDeck.vue';
 import MainPreview from '../components/dashboard/MainPreview.vue';
 import ModalSettings from '../components/dashboard/ModalSettings.vue';
 import ErrorToast from '../components/dashboard/ErrorToast.vue';
@@ -269,6 +270,7 @@ const { t } = useI18n({
 
 // --- Modal/Dialog Controls ---
 const settingsOpen = ref(false);
+const advanced = ref(false);
 const appPickerOpen = ref(false);
 const guideCenterOpen = ref(false);
 const guideTopic = ref<'browser' | 'shortcut' | 'firewall'>('browser');
@@ -1036,6 +1038,7 @@ onMounted(async () => {
       const { listen } = await import('@tauri-apps/api/event');
       const unlistenCount = await listen<{ count: number }>('client-count-changed', e => {
         activeConnectionsCount.value = e.payload.count;
+        if (e.payload.count > 0) layoutStore.broadcastSync();
       });
       const unlistenError = await listen<ListenerBindError>('server-error', e => {
         wsReady.value = false;
@@ -1195,6 +1198,10 @@ onUnmounted(() => {
       @scroll-to-accessibility="scrollToAccessibilityRecovery"
     />
 
+    <QuickDeck v-if="!advanced" :qr="apkConnectQrSvg" :connections="activeConnectionsCount"
+      @advanced="advanced = true" @zoom="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)" />
+    <template v-if="advanced">
+    <button class="self-start text-sm underline" @click="advanced = false">← かんたん設定に戻る</button>
     <!-- Top Nav HUD Header -->
     <TopNavHudHeader
       :server-ip="serverIp"
@@ -1260,6 +1267,7 @@ onUnmounted(() => {
       />
     </div>
 
+    </template>
     <!-- Settings Modal -->
     <ModalSettings
       v-model="settingsOpen"

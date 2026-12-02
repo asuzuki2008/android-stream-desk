@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -49,6 +53,98 @@ class _DeckScreenState extends State<DeckScreen> {
       final pages = session.pages;
       final index = pages.isEmpty ? 0 : selectedPage.clamp(0, pages.length - 1);
       final keys = pages.isEmpty ? <DeckKey>[] : pages[index].keys;
+      if (session.ready) {
+        return Scaffold(
+          backgroundColor: const Color(0xff0e171d),
+          body: SafeArea(
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 38,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 10),
+                      const Icon(
+                        Icons.circle,
+                        size: 8,
+                        color: Color(0xff66e3bb),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          session.status,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (pages.length > 1)
+                        PopupMenuButton<int>(
+                          initialValue: index,
+                          onSelected: (i) => setState(() => selectedPage = i),
+                          itemBuilder: (_) => [
+                            for (var i = 0; i < pages.length; i++)
+                              PopupMenuItem(
+                                value: i,
+                                child: Text(pages[i].name),
+                              ),
+                          ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Text('${pages[index].name} ▾'),
+                          ),
+                        ),
+                      IconButton(
+                        tooltip: 'PCのQRを読む',
+                        onPressed: pair,
+                        icon: const Icon(Icons.qr_code_scanner, size: 18),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (_, box) {
+                      final rows = math.max(
+                        session.rows,
+                        (keys.length / session.cols).ceil(),
+                      );
+                      final w = box.maxWidth / session.cols,
+                          h = box.maxHeight / rows;
+                      return Column(
+                        children: [
+                          for (var r = 0; r < rows; r++)
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  for (var c = 0; c < session.cols; c++)
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(2),
+                                        child:
+                                            r * session.cols + c >= keys.length
+                                            ? const SizedBox()
+                                            : DeckTile(
+                                                button:
+                                                    keys[r * session.cols + c],
+                                                size: math.min(w, h),
+                                                press: session.press,
+                                              ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
       return Scaffold(
         appBar: AppBar(
           title: const Text('Smaho Deck'),
@@ -82,56 +178,6 @@ class _DeckScreenState extends State<DeckScreen> {
                     onPressed: () => session.connect(),
                     child: const Text('再接続'),
                   ),
-                if (pages.length > 1)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < pages.length; i++)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(pages[i].name),
-                              selected: i == index,
-                              onSelected: (_) =>
-                                  setState(() => selectedPage = i),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                if (session.ready && keys.isEmpty)
-                  const Text('Windows側でボタンを登録してください。'),
-                Expanded(
-                  child: GridView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 220,
-                          mainAxisExtent: 88,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                        ),
-                    itemCount: keys.length,
-                    itemBuilder: (_, i) => FilledButton.tonal(
-                      style: FilledButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        session.press(keys[i].id);
-                      },
-                      child: Text(
-                        keys[i].label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -139,6 +185,92 @@ class _DeckScreenState extends State<DeckScreen> {
       );
     },
   );
+}
+
+class DeckTile extends StatelessWidget {
+  final DeckKey button;
+  final double size;
+  final ValueChanged<String> press;
+  const DeckTile({
+    super.key,
+    required this.button,
+    required this.size,
+    required this.press,
+  });
+  Widget artwork() {
+    if (button.icon.startsWith('data:image/') &&
+        button.icon.contains(';base64,')) {
+      try {
+        final bytes = base64Decode(button.icon.split(',').last);
+        if (button.icon.startsWith('data:image/svg+xml')) {
+          return SvgPicture.memory(bytes);
+        }
+        return Image.memory(
+          bytes,
+          fit: BoxFit.contain,
+          errorBuilder: (_, e, st) => const Icon(Icons.apps),
+        );
+      } on FormatException {
+        return const Icon(Icons.apps);
+      }
+    }
+    if (button.svg.isNotEmpty) {
+      return SvgPicture.string(
+        button.svg,
+        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+      );
+    }
+    return Icon(
+      button.monitor ? Icons.insights : Icons.apps,
+      color: Colors.white,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hex = button.color.replaceFirst('#', '');
+    final rgb = hex.length == 6 ? int.tryParse(hex, radix: 16) : null;
+    final color = Color.alphaBlend(
+      const Color(0x44000000),
+      Color(0xff000000 | (rgb ?? 0x284854)),
+    );
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: button.monitor || button.id.isEmpty
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                press(button.id);
+              },
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox.square(
+                  dimension: (size * .40).clamp(12, 48).toDouble(),
+                  child: artwork(),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  button.label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class PairScreen extends StatefulWidget {

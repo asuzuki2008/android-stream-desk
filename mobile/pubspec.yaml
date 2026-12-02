@@ -1,7 +1,7 @@
 name: smaho_deck
 description: "Android client for the Smaho Deck desktop companion."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.14.0
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_svg: ^2.5.1
   material_ui: ^1.1.0
   mobile_scanner: ^7.5.0
 

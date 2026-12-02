@@ -95,6 +95,60 @@ const activeLocale = computed<SupportedLocale>({
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "settings": {
+        "language": {
+          "label": "表示言語",
+          "en": "English",
+          "vi": "Tiếng Việt"
+        },
+        "modal": {
+          "title": "設定",
+          "subtitle": "ホストとスマホの接続を管理",
+          "close": "閉じる"
+        },
+        "nav": {
+          "ariaLabel": "設定項目",
+          "general": "一般",
+          "network": "ネットワーク",
+          "clientQr": "接続用QR",
+          "permissions": "権限",
+          "updates": "更新",
+          "importExport": "読み込み・書き出し",
+          "about": "このアプリについて"
+        },
+        "general": {
+          "theme": "テーマ",
+          "autostart": "自動起動",
+          "startWithSystem": "Windowsと一緒に起動",
+          "on": "有効",
+          "off": "無効"
+        },
+        "network": {
+          "currentlyRunningPort": "使用中のポート",
+          "portAfterRestart": "再起動後のポート",
+          "httpWebClientPort": "ブラウザ用ポート",
+          "webOn": "有効",
+          "webOff": "無効",
+          "saving": "保存中",
+          "saveAndRestart": "保存して再起動"
+        },
+        "pairing": {
+          "title": "ペアリング",
+          "reset": "接続情報を再発行",
+          "confirmYes": "再発行する",
+          "confirmNo": "キャンセル"
+        },
+        "updates": {
+          "check": "更新を確認",
+          "upToDate": "最新版です"
+        },
+        "importExport": {
+          "exportBtn": "書き出す",
+          "importBtn": "読み込む"
+        }
+      }
+    },
     en: {
       settings: {
         language: { label: 'Language', en: 'English', vi: 'Vietnamese' },
@@ -569,6 +623,7 @@ const onSettingsScroll = (e: Event) => {
                   v-model="activeLocale"
                   class="cyber-inset bg-brand-dark border border-brand-border text-slate-100 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-brand-accent transition-colors"
                 >
+                  <option value="ja">日本語</option>
                   <option value="en">{{ t('settings.language.en') }}</option>
                   <option value="vi">{{ t('settings.language.vi') }}</option>
                 </select>

@@ -6,6 +6,15 @@ import { maskPairingToken } from '../../lib/pairingToken';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "qrZoom": {
+        "scanQrCode": "スマホでQRを読み取ってください",
+        "closeModal": "閉じる",
+        "connectionLink": "接続情報",
+        "copy": "コピー",
+        "zoomInAriaLabel": "{title}を拡大"
+      }
+    },
     en: {
       qrZoom: {
         zoomInAriaLabel: 'Zoom in {title}',

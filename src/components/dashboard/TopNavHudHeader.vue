@@ -6,6 +6,21 @@ import { maskPairingToken } from '../../lib/pairingToken';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "header": {
+        "appName": "Smaho Deck",
+        "tagline": "Windowsホスト",
+        "wsLanIp": "接続先",
+        "copy": "コピー",
+        "connected": "接続中",
+        "devicesCount": "{count} 台",
+        "firewallGuide": "接続ガイド",
+        "trustedWifiOnly": "信頼できるWi-Fiで使用",
+        "syncTitle": "スマホに反映",
+        "sync": "同期",
+        "settingsTitle": "設定"
+      }
+    },
     en: {
       header: {
         logoAlt: 'Logo',

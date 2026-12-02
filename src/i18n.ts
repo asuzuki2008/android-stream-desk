@@ -1,6 +1,6 @@
 import { createI18n } from 'vue-i18n';
 
-export const SUPPORTED_LOCALES = ['en', 'vi'] as const;
+export const SUPPORTED_LOCALES = ['ja', 'en', 'vi'] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 const STORAGE_KEY = 'locale';
@@ -14,7 +14,7 @@ function detectInitialLocale(): SupportedLocale {
   } catch (_) {
     // localStorage unavailable (e.g. private mode) — fall through to default.
   }
-  return 'en';
+  return 'ja';
 }
 
 // No global `messages` here on purpose: every component owns its own strings

@@ -33,7 +33,14 @@ Uri pairingEndpoint(String code) {
   );
 }
 
-typedef DeckKey = ({String id, String label});
+typedef DeckKey = ({
+  String id,
+  String label,
+  String icon,
+  String svg,
+  String color,
+  bool monitor,
+});
 typedef DeckPage = ({String name, List<DeckKey> keys});
 
 List<DeckPage> readPages(Map layout) {
@@ -48,12 +55,17 @@ List<DeckPage> readPages(Map layout) {
         keys: [
           if (page['buttons'] is List)
             for (final button in (page['buttons'] as List).whereType<Map>())
-              if (button['buttonKind'] != 'monitor' &&
-                  button['id'] is String &&
-                  (button['id'] as String).isNotEmpty &&
-                  button['label'] is String &&
-                  (button['label'] as String).isNotEmpty)
-                (id: button['id'] as String, label: button['label'] as String),
+              (
+                id: button['id']?.toString() ?? '',
+                label: button['label']?.toString() ?? '',
+                icon:
+                    button['icon']?.toString() ??
+                    button['emoji']?.toString() ??
+                    '',
+                svg: button['mobileSvg']?.toString() ?? '',
+                color: button['backgroundColor']?.toString() ?? '',
+                monitor: button['buttonKind'] == 'monitor',
+              ),
         ],
       ),
   ];
@@ -68,6 +80,8 @@ class DeckSession extends ChangeNotifier {
   String status = '未接続';
   List<DeckPage> pages = [];
   bool ready = false;
+  int rows = 3;
+  int cols = 3;
   bool get canRetry => _endpoint != null && !ready && status != '接続中';
   String? get host => _endpoint?.host;
 
@@ -105,6 +119,10 @@ class DeckSession extends ChangeNotifier {
                 _stop('QRを読み直してください');
               case 'sync_layout' when payload is Map:
                 _deadline?.cancel();
+                rows = (payload['rows'] is int ? payload['rows'] as int : 3)
+                    .clamp(1, 6);
+                cols = (payload['cols'] is int ? payload['cols'] as int : 3)
+                    .clamp(1, 8);
                 pages = readPages(payload);
                 status = '接続済み';
                 ready = true;
@@ -135,7 +153,11 @@ class DeckSession extends ChangeNotifier {
   void press(String id) {
     if (ready &&
         _socket?.readyState == WebSocket.open &&
-        pages.any((page) => page.keys.any((key) => key.id == id))) {
+        pages.any(
+          (page) => page.keys.any(
+            (key) => !key.monitor && id.isNotEmpty && key.id == id,
+          ),
+        )) {
       _socket!.add(
         jsonEncode({
           'type': 'press',

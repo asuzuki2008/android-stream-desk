@@ -26,25 +26,23 @@ void main() {
     },
   );
 
-  test(
-    'multi-page layouts take precedence over legacy buttons and skip monitors',
-    () {
-      final page = readPages({
-        'buttons': [],
-        'pages': [
-          {
-            'name': '仕事',
-            'buttons': [
-              {'id': 'a', 'label': 'メモ帳'},
-              {'id': 'm', 'label': 'CPU', 'buttonKind': 'monitor'},
-            ],
-          },
-        ],
-      }).single;
-      expect(page.name, '仕事');
-      expect(page.keys, [(id: 'a', label: 'メモ帳')]);
-    },
-  );
+  test('multi-page layouts take precedence over legacy buttons and retain monitor positions', () {
+    final page = readPages({
+      'buttons': [],
+      'pages': [
+        {
+          'name': '仕事',
+          'buttons': [
+            {'id': 'a', 'label': 'メモ帳'},
+            {'id': 'm', 'label': 'CPU', 'buttonKind': 'monitor'},
+          ],
+        },
+      ],
+    }).single;
+    expect(page.name, '仕事');
+    expect(page.keys.first.label, 'メモ帳');
+    expect(page.keys.last.monitor, isTrue);
+  });
 
   test(
     'paired socket only sends configured IDs after receiving the layout',
