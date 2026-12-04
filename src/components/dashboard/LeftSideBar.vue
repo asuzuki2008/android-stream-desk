@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deckButtonLabel } from '../../lib/deckLabels';
 import { ref, watch, computed, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLayoutStore } from '../../stores/layout';
@@ -1470,10 +1471,10 @@ const copyWebClientUrl = async () => {
         <div class="flex flex-col gap-1.5">
           <label class="cyber-input-label">{{ t('keyConfig.labelText') }}</label>
           <Input
-            v-model="selectedButton.label"
+            :value="deckButtonLabel(selectedButton)"
             type="text"
             class="shadow-inner"
-            @input="saveButtonSettings"
+            @input="selectedButton.label = ($event.target as HTMLInputElement).value; saveButtonSettings()"
           />
         </div>
 

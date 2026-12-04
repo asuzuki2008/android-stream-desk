@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deckPageLabel } from '../../lib/deckLabels';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLayoutStore } from '../../stores/layout';
@@ -117,7 +118,7 @@ const aspectRatio = computed(() => {
           <!-- Rename Input -->
           <input
             v-if="page.name !== undefined"
-            :value="page.name"
+            :value="deckPageLabel(page.name)"
             class="bg-transparent border-none text-[10px] font-bold uppercase tracking-wider focus:outline-none p-0 w-16 text-center select-all"
             :class="layoutStore.currentPageIndex === idx ? 'text-cyan-400' : 'text-slate-400'"
             @input="layoutStore.renamePage(idx, ($event.target as HTMLInputElement).value)"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deckButtonLabel } from '../lib/deckLabels';
 import { computed } from 'vue';
 import type { ButtonConfig } from '../types';
 import { Icon } from '@iconify/vue';
@@ -44,7 +45,7 @@ const neonGlow = computed(() => {
   return `hsla(${hsl.h}, ${hsl.s}%, ${hsl.l}%, 0.5)`;
 });
 
-const isLongLabel = computed(() => props.button.label && props.button.label.length > 8);
+const isLongLabel = computed(() => props.button.label && deckButtonLabel(props.button).length > 8);
 
 const isMonitor = computed(() => props.button.buttonKind === 'monitor');
 
@@ -218,7 +219,7 @@ function handleClick() {
           fontSize: compact ? '0.45rem' : '0.5rem',
           opacity: 0.7,
         }"
-        >{{ button.label || 'Monitor' }}</span
+        >{{ deckButtonLabel(button) || 'モニター' }}</span
       >
     </template>
 
@@ -360,7 +361,7 @@ function handleClick() {
           textShadow: `0 0 6px ${neonGlow}, 0 0 12px ${neonGlow}`,
         }"
       >
-        {{ button.label }}
+        {{ deckButtonLabel(button) }}
       </span>
     </template>
   </button>

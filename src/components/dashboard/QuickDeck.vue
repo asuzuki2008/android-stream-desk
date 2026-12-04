@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useLayoutStore } from '../../stores/layout';
@@ -10,7 +11,7 @@ const label = ref('');
 const path = ref('');
 function edit(id: string) {
   editing.value = id;
-  label.value = selected.value?.label ?? '';
+  label.value = selected.value ? deckButtonLabel(selected.value) : '';
   path.value = selected.value?.appPath ?? '';
 }
 async function browse() {
@@ -23,7 +24,7 @@ async function browse() {
 }
 function save() {
   if (!selected.value || !path.value.trim() || !label.value.trim()) return;
-  Object.assign(selected.value, {buttonKind:'action', actionType:'app', label:label.value.trim(), appPath:path.value.trim()});
+  Object.assign(selected.value, {buttonKind:'action', actionType:'app', label:label.value.trim() === deckButtonLabel(selected.value) ? selected.value.label : label.value.trim(), appPath:path.value.trim()});
   store.updateLayout({...store.layout});
   editing.value = '';
 }
@@ -34,10 +35,10 @@ function save() {
       <section><h2>スマホを接続</h2><p>上の「QR表示」を押し、Androidの「WindowsのQRで接続」で読み取ってください。</p><p>{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
       </section>
       <section><h2>ボタンを編集</h2><p>アプリを割り当てるボタンを選んでください。</p>
-        <nav><button v-for="(page,i) in store.layout.pages" :key="page.id" :aria-pressed="i===store.currentPageIndex" @click="store.setPage(i); editing=''">{{ page.name || 'ページ ' + (i+1) }}</button></nav>
+        <nav><button v-for="(page,i) in store.layout.pages" :key="page.id" :aria-pressed="i===store.currentPageIndex" @click="store.setPage(i); editing=''">{{ deckPageLabel(page.name ?? '') || 'ページ ' + (i+1) }}</button></nav>
         <div class="keys" :style="{gridTemplateColumns:'repeat('+store.layout.cols+', minmax(0,1fr))'}">
           <button v-for="b in store.currentButtons" :key="b.id" :aria-pressed="editing===b.id" @click="edit(b.id)">
-            <img v-if="b.icon?.startsWith('data:image/')" :src="b.icon" alt=""><Icon v-else :icon="b.icon || 'lucide:square'"/>{{ b.label || '空き' }}
+            <img v-if="b.icon?.startsWith('data:image/')" :src="b.icon" alt=""><Icon v-else :icon="b.icon || 'lucide:square'"/>{{ deckButtonLabel(b) || '空き' }}
           </button>
         </div>
         <form v-if="selected" @submit.prevent="save"><h3>アプリ起動を割り当てる</h3>
