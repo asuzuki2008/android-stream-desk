@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick } from "vue";
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLayoutStore } from '../stores/layout';
@@ -345,6 +346,11 @@ const { t } = useI18n({
 // --- Modal/Dialog Controls ---
 const settingsOpen = ref(false);
 const advanced = ref(false);
+async function editSelectedAction() {
+  advanced.value = true;
+  await nextTick();
+  document.getElementById('deck-action-editor')?.scrollIntoView({ block: 'center' });
+}
 const appPickerOpen = ref(false);
 const guideCenterOpen = ref(false);
 const guideTopic = ref<'browser' | 'shortcut' | 'firewall'>('browser');
@@ -1274,13 +1280,15 @@ onUnmounted(() => {
 
     <header class="deck-navigation">
       <h1><img src="/logo.png" alt="" width="32" height="32"> Smaho Deck</h1>
-      <button class="deck-qr" type="button" :disabled="!apkConnectQrSvg" aria-haspopup="dialog"
+      <button v-if="advanced" class="deck-qr" type="button" :disabled="!apkConnectQrSvg" aria-haspopup="dialog"
         @click="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)">
         <Icon icon="lucide:qr-code" aria-hidden="true" />{{ apkConnectQrSvg ? 'QR表示' : 'QR準備中…' }}
       </button>
       <button type="button" @click="advanced = !advanced">{{ advanced ? 'かんたん設定に戻る' : '詳細設定' }}</button>
     </header>
-    <QuickDeck v-if="!advanced" :connections="activeConnectionsCount" @select-button="selectButton" />
+    <QuickDeck v-if="!advanced" :connections="activeConnectionsCount" :qr-ready="!!apkConnectQrSvg" :selected-id="selectedButtonId"
+      @select-button="selectButton" @edit-action="editSelectedAction"
+      @show-qr="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)" />
     <main v-if="advanced" class="advanced-workspace">
     <!-- Top Nav HUD Header -->
     <TopNavHudHeader

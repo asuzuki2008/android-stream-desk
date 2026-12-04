@@ -1,71 +1,94 @@
 <script setup lang="ts">
-import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
+import GridButton from '../GridButton.vue';
+import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
 import { useLayoutStore } from '../../stores/layout';
-defineProps<{connections: number}>();
-const emit = defineEmits<{ selectButton: [id: string] }>();
+
+const props = defineProps<{ connections: number; qrReady: boolean; selectedId: string | null }>();
+const emit = defineEmits<{ selectButton: [id: string]; showQr: []; editAction: [] }>();
 const store = useLayoutStore();
-const editing = ref('');
-const selected = computed(() => store.currentButtons.find(b => b.id === editing.value));
-const label = ref('');
-const path = ref('');
-function edit(id: string) {
-  editing.value = id;
-  emit('selectButton', id);
-  label.value = selected.value ? deckButtonLabel(selected.value) : '';
-  path.value = selected.value?.appPath ?? '';
+const selected = computed(() => store.currentButtons.find(button => button.id === props.selectedId));
+const icons = [
+  ['app-window','アプリ'], ['notebook-pen','メモ'], ['folder','フォルダ'], ['globe','ブラウザ'],
+  ['terminal','ターミナル'], ['keyboard','キーボード'], ['copy','コピー'], ['clipboard','貼り付け'],
+  ['camera','カメラ'], ['music','音楽'], ['volume-2','音量'], ['mic','マイク'],
+  ['monitor','モニター'], ['search','検索'], ['star','お気に入り'], ['lock','ロック'],
+];
+
+function changeIcon(name: string) {
+  if (!selected.value) return;
+  selected.value.icon = 'lucide:' + name;
+  store.updateLayout({ ...store.layout });
 }
-async function browse() {
-  const { open } = await import('@tauri-apps/plugin-dialog');
-  const file = await open({ title:'起動するアプリを選択', filters:[{name:'実行ファイル',extensions:['exe']}] });
-  if (typeof file === 'string') {
-    path.value = file;
-    if (!label.value.trim()) label.value = file.split(/[\\/]/).pop()?.replace(/\.exe$/i,'') ?? '';
-  }
-}
-function save() {
-  if (!selected.value || !path.value.trim() || !label.value.trim()) return;
-  Object.assign(selected.value, {buttonKind:'action', actionType:'app', label:label.value.trim() === deckButtonLabel(selected.value) ? selected.value.label : label.value.trim(), appPath:path.value.trim()});
-  store.updateLayout({...store.layout});
-  editing.value = '';
+
+function rename(event: Event) {
+  if (!selected.value) return;
+  const value = (event.target as HTMLInputElement).value.trim();
+  if (value === deckButtonLabel(selected.value)) return;
+  selected.value.label = value;
+  store.updateLayout({ ...store.layout });
 }
 </script>
+
 <template>
   <main class="quick">
-    <div class="panels">
-      <section class="cyber-panel"><h2 class="cyber-section-title">スマホを接続</h2><p>上の「QR表示」を押し、Androidの「WindowsのQRで接続」で読み取ってください。</p><p>{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
+    <aside>
+      <section class="cyber-panel">
+        <h2 class="cyber-section-title">スマホを接続</h2>
+        <p>PCとスマホを同じネットワークにつなぎ、Androidの「WindowsのQRで接続」で読み取ります。</p>
+        <button class="control qr" :disabled="!qrReady" aria-haspopup="dialog" @click="emit('showQr')">
+          <Icon icon="lucide:qr-code" />{{ qrReady ? 'QR表示' : 'QR準備中…' }}
+        </button>
+        <p role="status">{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
       </section>
-      <section class="cyber-panel"><h2 class="cyber-section-title">ボタンを編集</h2><p>アプリを割り当てるボタンを選んでください。</p>
-        <nav><button v-for="(page,i) in store.layout.pages" :key="page.id" :aria-pressed="i===store.currentPageIndex" @click="store.setPage(i); editing=''">{{ deckPageLabel(page.name ?? '') || 'ページ ' + (i+1) }}</button></nav>
-        <div class="keys" :style="{gridTemplateColumns:'repeat('+store.layout.cols+', minmax(0,1fr))'}">
-          <button v-for="b in store.currentButtons" :key="b.id" :aria-pressed="editing===b.id" @click="edit(b.id)">
-            <img v-if="b.icon?.startsWith('data:image/')" :src="b.icon" alt=""><Icon v-else :icon="b.icon || 'lucide:square'"/>{{ deckButtonLabel(b) || '空き' }}
-          </button>
-        </div>
-        <form v-if="selected" @submit.prevent="save"><h3>アプリ起動を割り当てる</h3>
-          <label>ボタン名<input v-model="label" required></label>
-          <label>アプリのパス<input v-model="path" required placeholder="例：notepad.exe"></label>
-          <button type="button" @click="browse">ファイルから選ぶ…</button>
-          <button type="button" @click="label='メモ帳';path='notepad.exe'">メモ帳を指定</button>
-          <button type="submit">保存してスマホに反映</button>
-        </form>
+      <section v-if="selected" class="cyber-panel" :key="selected.id">
+        <h2 class="cyber-section-title">選択中のボタン</h2>
+        <label>ボタン名<input :value="deckButtonLabel(selected)" @change="rename"></label>
+        <fieldset>
+          <legend>アイコン</legend>
+          <div class="palette">
+            <button v-for="[name, title] in icons" :key="name" class="control" :title="title" :aria-label="title"
+              :aria-pressed="selected.icon === 'lucide:' + name" @click="changeIcon(name)">
+              <Icon :icon="'lucide:' + name" />
+            </button>
+          </div>
+        </fieldset>
+        <button class="control" @click="emit('editAction')">{{ selected.buttonKind === 'monitor' ? 'モニター設定を開く' : '実行する操作を設定' }} →</button>
       </section>
-    </div>
+    </aside>
+    <section class="cyber-panel">
+      <h2 class="cyber-section-title">ボタンを編集</h2>
+      <p>デッキから編集するボタンを選んでください。</p>
+      <nav aria-label="デッキのページ">
+        <button v-for="(page,i) in store.layout.pages" :key="page.id" class="control"
+          :aria-pressed="i === store.currentPageIndex" @click="store.setPage(i)">
+          {{ deckPageLabel(page.name ?? '') || 'ページ ' + (i+1) }}
+        </button>
+      </nav>
+      <div class="keys" :style="{ gridTemplateColumns: 'repeat(' + store.layout.cols + ', minmax(0, 1fr))' }">
+        <GridButton v-for="button in store.currentButtons" :key="button.id" :button="button" compact
+          :selected="selectedId === button.id" :aria-pressed="selectedId === button.id"
+          :aria-label="deckButtonLabel(button) || '空きボタン'" @press="emit('selectButton', button.id)" />
+      </div>
+    </section>
   </main>
 </template>
+
 <style scoped>
-.quick { overflow: auto; }
-.panels { display: grid; align-items: start; grid-template-columns: minmax(220px,1fr) 2fr; gap: 16px; }
-.quick section { padding: 20px; }
-.quick p { color: var(--deck-muted); margin: 8px 0; }
-.quick nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.quick button, .quick input { border: 1px solid var(--deck-line); border-radius: 9px; padding: 8px; color: inherit; background: var(--deck-control); }
-.quick button:hover, .quick button[aria-pressed=true] { border-color: var(--deck-accent); }
-.keys { display: grid; gap: 6px; }
-.keys button { display: grid; justify-items: center; align-content: center; gap: 5px; overflow: hidden; min-height: 58px; overflow-wrap: anywhere; }
-.keys img { width: 22px; height: 22px; object-fit: contain; }
-.quick form, .quick label { display: grid; gap: 6px; }
-.quick form { margin-top: 16px; }
-@media(max-width:650px) { .panels { grid-template-columns: 1fr; } }
+.quick { display:grid; grid-template-columns:minmax(220px,1fr) 2fr; gap:16px; align-items:start; overflow:auto; }
+aside { display:grid; gap:16px; }
+section { padding:20px; min-width:0; }
+p { color:var(--deck-muted); margin:8px 0; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.control, input { border:1px solid var(--deck-line); border-radius:9px; padding:8px 12px; background:var(--deck-control); }
+.control:hover, .control[aria-pressed=true] { border-color:var(--deck-accent); }
+.qr { display:inline-flex; align-items:center; gap:8px; background:white; color:#233c50; font-weight:700; }
+.qr:disabled { opacity:.65; }
+.keys { display:grid; gap:10px; grid-auto-rows:minmax(66px,auto); background:var(--theme-bg); border-radius:12px; padding:12px; }
+label { display:grid; gap:5px; margin:12px 0; }
+fieldset { margin:12px 0; }
+.palette { display:grid; grid-template-columns:repeat(auto-fit,minmax(37px,1fr)); gap:5px; margin-top:5px; }
+.palette button { display:grid; place-items:center; padding:8px; }
+@media(max-width:700px) { .quick { grid-template-columns:1fr; } }
 </style>

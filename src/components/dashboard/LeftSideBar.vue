@@ -982,6 +982,17 @@ const shortcutPresets = computed(() => [
 ]);
 
 // --- App Path and Shortcut resolution ---
+async function chooseExecutable() {
+  const target = selectedButton.value;
+  if (!target) return;
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const file = await open({ title: '起動するアプリを選択', filters: [{ name: '実行ファイル', extensions: ['exe'] }] });
+  if (typeof file === 'string') {
+    target.appPath = file;
+    layoutStore.updateLayout({ ...layoutStore.layout });
+  }
+}
+
 const appPresets = computed(() => {
   if (props.isMac) {
     return [
@@ -1686,7 +1697,7 @@ const copyWebClientUrl = async () => {
         </div>
 
         <!-- Monitor Config -->
-        <div
+        <div id="deck-action-editor"
           v-if="selectedButton.buttonKind === 'monitor' && selectedButton.monitorConfig"
           class="cyber-inset p-3 flex flex-col gap-3"
         >
@@ -1724,7 +1735,7 @@ const copyWebClientUrl = async () => {
 
         <!-- Action Type Tabs -->
         <template v-if="selectedButton.buttonKind !== 'monitor'">
-          <div class="flex flex-col gap-2">
+          <div id="deck-action-editor" class="flex flex-col gap-2">
             <label class="cyber-input-label">{{ t('keyConfig.actionType') }}</label>
             <div class="cyber-tab-group grid grid-cols-3 gap-1 p-1.5 text-[10px]">
               <button
@@ -1932,6 +1943,7 @@ const copyWebClientUrl = async () => {
                 <Icon icon="lucide:search" class="text-xs" />
                 <span>{{ t('appTab.browseApps') }}</span>
               </button>
+              <button v-if="!isMac" type="button" class="cyber-action-btn py-2" @click="chooseExecutable">ファイルから選ぶ…</button>
               <div class="flex flex-col gap-1.5 pt-2 cyber-divider">
                 <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500"
                   >{{ t('appTab.quickAppSelect') }}</span
