@@ -12,6 +12,33 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: io.flutter.embedding.engine.FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val store = android.util.AtomicFile(java.io.File(noBackupFilesDir, "paired-hosts.json"))
+        io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "smaho_deck/paired_hosts")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "read" -> result.success(if (store.baseFile.exists()) store.readFully().toString(Charsets.UTF_8) else null)
+                        "write" -> {
+                            val stream = store.startWrite()
+                            try {
+                                stream.write((call.arguments as String).toByteArray(Charsets.UTF_8))
+                                store.finishWrite(stream)
+                            } catch (e: Exception) {
+                                store.failWrite(stream)
+                                throw e
+                            }
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: java.io.IOException) {
+                    result.error("storage", "PCの接続情報を読み書きできませんでした", null)
+                }
+            }
+    }
+
     private val powerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             updateScreenTimeout(intent)

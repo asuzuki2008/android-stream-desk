@@ -162,7 +162,7 @@ const aspectRatio = computed(() => {
             onUpdate,
           },
         ]"
-        class="preview-grid grid p-1 gap-3 w-full h-[calc(100%-40px)] max-w-full max-h-full items-stretch justify-items-stretch relative z-10 min-h-0 min-w-0"
+        class="preview-grid grid p-0 gap-0 w-full h-[calc(100%-40px)] max-w-full max-h-full items-stretch justify-items-stretch relative z-10 min-h-0 min-w-0"
         :style="{
           gridTemplateColumns: `repeat(${layoutStore.layout.cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${layoutStore.layout.rows}, minmax(0, 1fr))`,
@@ -181,7 +181,7 @@ const aspectRatio = computed(() => {
           :key="btn.id"
           class="grid-item-wrap min-w-0 min-h-0"
         >
-          <GridButton
+          <GridButton tile
             :button="btn"
             :selected="selectedButtonId === btn.id"
             :compact="true"
@@ -194,6 +194,7 @@ const aspectRatio = computed(() => {
 </template>
 
 <style scoped>
+.grid-item-wrap { position:relative; }
 .preview-grid {
   &::before {
     content: '';

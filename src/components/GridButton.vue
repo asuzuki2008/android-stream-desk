@@ -14,6 +14,7 @@ const props = defineProps<{
   button: ButtonConfig;
   selected?: boolean;
   compact?: boolean;
+  tile?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -126,7 +127,15 @@ function handleClick() {
 </script>
 
 <template>
-  <button
+  <button v-if="tile" type="button" class="deck-tile" :class="{ chosen: selected, artwork: button.icon?.startsWith('data:') && button.iconSizing && button.iconSizing !== 'normal' }"
+    :style="{ backgroundColor: bgColor }" @click="handleClick" @pointerdown="onPointerDown"
+    @pointerup="onPointerUp" @pointercancel="onPointerCancel">
+    <img v-if="button.icon?.startsWith('data:')" :src="button.icon" alt="" :style="{ objectFit: button.iconSizing === 'normal' ? 'contain' : button.iconSizing }">
+    <Icon v-else :icon="button.icon || 'lucide:app-window'" />
+    <span>{{ deckButtonLabel(button) }}</span>
+    <small v-if="isMonitor && metricValue != null">{{ metricValue }}%</small>
+  </button>
+  <button v-else
     @click="handleClick"
     @pointerdown="onPointerDown"
     @pointerup="onPointerUp"
@@ -368,6 +377,13 @@ function handleClick() {
 </template>
 
 <style scoped>
+.deck-tile { width:100%; height:100%; min-width:0; display:flex; flex-direction:column; gap:3px; align-items:center; justify-content:center; padding:3px; border:0; border-radius:0; box-shadow:inset 0 0 0 .5px #0002; color:white; font-size:14px; font-weight:600; overflow:hidden; }
+.deck-tile :is(img,svg) { width:clamp(18px,3vw,48px);height:clamp(18px,3vw,48px);object-fit:contain; }
+.deck-tile { position:relative; }
+.deck-tile.artwork img { position:absolute;inset:0;width:100%;height:100%; }
+.deck-tile.artwork span,.deck-tile.artwork small { position:relative; }
+.deck-tile.chosen,.deck-tile:focus-visible { outline:2px solid white;outline-offset:-3px; }
+
 .cyber-btn {
   border: 1.5px solid var(--neon);
   border-radius: var(--theme-btn-radius);

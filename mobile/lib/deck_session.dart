@@ -40,6 +40,8 @@ typedef DeckKey = ({
   String svg,
   String color,
   bool monitor,
+  String metric,
+  String sizing,
 });
 typedef DeckPage = ({String name, List<DeckKey> keys});
 
@@ -49,7 +51,11 @@ List<DeckPage> readPages(Map layout) {
   return [
     for (final (index, page) in source.whereType<Map>().indexed)
       (
-        name: page['name'] is String && (page['name'] as String).isNotEmpty
+        name:
+            page['mobileName'] is String &&
+                (page['mobileName'] as String).isNotEmpty
+            ? page['mobileName'] as String
+            : page['name'] is String && (page['name'] as String).isNotEmpty
             ? page['name'] as String
             : 'ページ ${index + 1}',
         keys: [
@@ -57,7 +63,10 @@ List<DeckPage> readPages(Map layout) {
             for (final button in (page['buttons'] as List).whereType<Map>())
               (
                 id: button['id']?.toString() ?? '',
-                label: button['label']?.toString() ?? '',
+                label:
+                    button['mobileLabel']?.toString() ??
+                    button['label']?.toString() ??
+                    '',
                 icon:
                     button['icon']?.toString() ??
                     button['emoji']?.toString() ??
@@ -65,6 +74,12 @@ List<DeckPage> readPages(Map layout) {
                 svg: button['mobileSvg']?.toString() ?? '',
                 color: button['backgroundColor']?.toString() ?? '',
                 monitor: button['buttonKind'] == 'monitor',
+                metric:
+                    button['monitorConfig'] is Map &&
+                        button['monitorConfig']['metricType'] == 'ram_percent'
+                    ? 'ram_percent'
+                    : 'cpu_percent',
+                sizing: button['iconSizing']?.toString() ?? 'normal',
               ),
         ],
       ),
@@ -80,6 +95,7 @@ class DeckSession extends ChangeNotifier {
   String status = '未接続';
   List<DeckPage> pages = [];
   bool ready = false;
+  final metrics = <String, int>{};
   int rows = 3;
   int cols = 3;
   bool get canRetry => _endpoint != null && !ready && status != '接続中';
@@ -127,6 +143,15 @@ class DeckSession extends ChangeNotifier {
                 status = '接続済み';
                 ready = true;
                 notifyListeners();
+              case 'metric_update' when payload is Map:
+                for (final key in ['cpu_percent', 'ram_percent']) {
+                  if (payload[key] is num) {
+                    metrics[key] = (payload[key] as num).round();
+                  }
+                }
+                if (pages.any((p) => p.keys.any((k) => k.monitor))) {
+                  notifyListeners();
+                }
               case 'toast' when payload is Map:
                 status = (payload['message'] ?? payload['error'] ?? 'PCから通知')
                     .toString();
@@ -174,6 +199,7 @@ class DeckSession extends ChangeNotifier {
     _socket = null;
     _client?.close(force: true);
     _client = null;
+    metrics.clear();
     ready = false;
     pages = [];
   }

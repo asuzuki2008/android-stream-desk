@@ -1,3 +1,4 @@
+import { deckButtonLabel, deckPageLabel } from '../lib/deckLabels';
 import { buildIcon, getIcon } from '@iconify/vue';
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
@@ -372,21 +373,23 @@ export const useLayoutStore = defineStore('layout', () => {
   };
 
   const broadcastSync = () => {
+    const withArtwork = (button: ButtonConfig) => {
+      const icon = button.icon && getIcon(button.icon);
+      const labeled = { ...button, mobileLabel: deckButtonLabel(button) };
+      if (!icon) return labeled;
+      const { attributes, body } = buildIcon(icon);
+      return { ...labeled, mobileSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${attributes.viewBox}">${body}</svg>` };
+    };
+    const snapshot = layout.value;
+    const layoutWithArtwork = { ...snapshot, buttons: snapshot.buttons.map(withArtwork),
+      pages: snapshot.pages?.map(page => ({ ...page, mobileName: deckPageLabel(page.name ?? ''), buttons: page.buttons.map(withArtwork) })) };
+
     localStorage.setItem('local_layout', JSON.stringify(layout.value));
 
     try {
       // @ts-ignore
       if (window.__TAURI_INTERNALS__) {
         import('@tauri-apps/api/core').then(({ invoke }) => {
-          const withArtwork = (button: ButtonConfig) => {
-            const icon = button.icon && getIcon(button.icon);
-            if (!icon) return button;
-            const { attributes, body } = buildIcon(icon);
-            return { ...button, mobileSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${attributes.viewBox}">${body}</svg>` };
-          };
-          const snapshot = layout.value;
-          const layoutWithArtwork = { ...snapshot, buttons: snapshot.buttons.map(withArtwork),
-            pages: snapshot.pages?.map(page => ({ ...page, buttons: page.buttons.map(withArtwork) })) };
           invoke('save_layout_config', { layout: layoutWithArtwork })
             .then(() => console.log('Saved config to AppData'))
             .catch(console.error);
@@ -396,7 +399,7 @@ export const useLayoutStore = defineStore('layout', () => {
 
     connectionStore.send({
       type: 'sync_layout',
-      payload: layout.value,
+      payload: layoutWithArtwork,
     });
   };
 

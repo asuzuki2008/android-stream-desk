@@ -66,7 +66,7 @@ function rename(event: Event) {
         </button>
       </nav>
       <div class="keys" :style="{ gridTemplateColumns: 'repeat(' + store.layout.cols + ', minmax(0, 1fr))' }">
-        <GridButton v-for="button in store.currentButtons" :key="button.id" :button="button" compact
+        <GridButton tile v-for="button in store.currentButtons" :key="button.id" :button="button" compact
           :selected="selectedId === button.id" :aria-pressed="selectedId === button.id"
           :aria-label="deckButtonLabel(button) || '空きボタン'" @press="emit('selectButton', button.id)" />
       </div>
@@ -86,7 +86,7 @@ nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .qr { display:inline-flex; align-items:center; gap:8px; background:white; color:#233c50; font-weight:700; }
 .qr:disabled { opacity:.65; }
 .inline-editor { margin-top:16px; border-top:1px solid var(--deck-line); padding-top:16px; }
-.keys { display:grid; gap:10px; grid-auto-rows:minmax(66px,auto); background:var(--theme-bg); border-radius:12px; padding:12px; }
+.keys { display:grid; gap:0; grid-auto-rows:minmax(66px,auto); background:var(--theme-bg); border-radius:0; padding:0; }
 label { display:grid; gap:5px; margin:12px 0; }
 fieldset { margin:12px 0; }
 .palette { display:grid; grid-template-columns:repeat(auto-fit,minmax(37px,1fr)); gap:5px; margin-top:5px; }
