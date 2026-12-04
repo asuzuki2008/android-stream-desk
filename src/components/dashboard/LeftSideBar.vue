@@ -43,6 +43,26 @@ const { t } = useI18n({
   useScope: 'local',
   messages: {
     ja: {
+      editor: {
+        "shortcut": "ショートカット",
+        "media": "メディア",
+        "app": "アプリ",
+        "command": "コマンド",
+        "link": "リンク",
+        "copied": "コピーしました",
+        "failed": "コピーできませんでした",
+        "preset0": "コピー (Ctrl+C)",
+        "preset1": "貼り付け (Ctrl+V)",
+        "preset2": "元に戻す (Ctrl+Z)",
+        "preset3": "保存 (Ctrl+S)",
+        "preset4": "アプリを閉じる (Alt+F4)",
+        "preset5": "タブ切り替え (Ctrl+Tab)",
+        "preset6": "タスクマネージャー (Ctrl+Shift+Escape)",
+        "preset7": "デスクトップを表示 (Win+D)",
+        "preset8": "画面を切り取る (Win+Shift+S)",
+        "preset9": "検索 (Win+S)",
+        "preset10": "PCをロック (Win+L)"
+      },
       "grid": {
         "title": "ボタンの配置",
         "desc": "スマホに表示する行と列を選びます",
@@ -183,6 +203,26 @@ const { t } = useI18n({
       }
     },
     en: {
+      editor: {
+        "shortcut": "Shortcut",
+        "media": "Media",
+        "app": "App",
+        "command": "Command",
+        "link": "Link",
+        "copied": "Copied!",
+        "failed": "Failed",
+        "preset0": "Copy (Ctrl+C)",
+        "preset1": "Paste (Ctrl+V)",
+        "preset2": "Undo (Ctrl+Z)",
+        "preset3": "Save (Ctrl+S)",
+        "preset4": "Close App (Alt+F4)",
+        "preset5": "Switch Tab (Ctrl+Tab)",
+        "preset6": "Task Manager (Ctrl+Shift+Escape)",
+        "preset7": "Show Desktop (Win+D)",
+        "preset8": "Snipping Tool (Win+Shift+S)",
+        "preset9": "Search (Win+S)",
+        "preset10": "Lock PC (Win+L)"
+      },
       grid: {
         title: 'Grid Size',
         desc: "Fine-tune the pad's row and column count",
@@ -534,10 +574,10 @@ const copyColor = async () => {
   if (!selectedButton.value?.backgroundColor) return;
   try {
     await navigator.clipboard.writeText(selectedButton.value.backgroundColor);
-    colorCopyHint.value = 'Copied!';
+    colorCopyHint.value = t('editor.copied');
     setTimeout(() => (colorCopyHint.value = ''), 1500);
   } catch (_) {
-    colorCopyHint.value = 'Failed';
+    colorCopyHint.value = t('editor.failed');
   }
 };
 
@@ -924,21 +964,21 @@ const applyPreset = (value: string) => {
   }
 };
 
-const shortcutPresets = [
-  { label: 'Copy (Ctrl+C)', value: 'Ctrl+C' },
-  { label: 'Paste (Ctrl+V)', value: 'Ctrl+V' },
-  { label: 'Undo (Ctrl+Z)', value: 'Ctrl+Z' },
-  { label: 'Save (Ctrl+S)', value: 'Ctrl+S' },
-  { label: 'Close App (Alt+F4)', value: 'Alt+F4' },
-  { label: 'Switch Tab (Ctrl+Tab)', value: 'Ctrl+Tab' },
-  { label: 'Task Manager (Ctrl+Shift+Escape)', value: 'Ctrl+Shift+Escape' },
-  { label: 'Show Desktop (Win+D)', value: 'Win+D' },
-  { label: 'Snipping Tool (Win+Shift+S)', value: 'Win+Shift+S' },
-  { label: 'Search (Win+S)', value: 'Win+S' },
-  { label: 'Lock PC (Win+L)', value: 'Win+L' },
+const shortcutPresets = computed(() => [
+  { label: t('editor.preset0'), value: 'Ctrl+C' },
+  { label: t('editor.preset1'), value: 'Ctrl+V' },
+  { label: t('editor.preset2'), value: 'Ctrl+Z' },
+  { label: t('editor.preset3'), value: 'Ctrl+S' },
+  { label: t('editor.preset4'), value: 'Alt+F4' },
+  { label: t('editor.preset5'), value: 'Ctrl+Tab' },
+  { label: t('editor.preset6'), value: 'Ctrl+Shift+Escape' },
+  { label: t('editor.preset7'), value: 'Win+D' },
+  { label: t('editor.preset8'), value: 'Win+Shift+S' },
+  { label: t('editor.preset9'), value: 'Win+S' },
+  { label: t('editor.preset10'), value: 'Win+L' },
   { label: 'PrintScreen', value: 'PrintScreen' },
   { label: 'Alt+PrintScreen', value: 'Alt+PrintScreen' },
-];
+]);
 
 // --- App Path and Shortcut resolution ---
 const appPresets = computed(() => {
@@ -1104,10 +1144,10 @@ const copyApkConnectPayload = async () => {
   if (!props.apkConnectPayload) return;
   try {
     await navigator.clipboard.writeText(props.apkConnectPayload);
-    apkCopyHint.value = 'Copied!';
+    apkCopyHint.value = t('editor.copied');
     setTimeout(() => (apkCopyHint.value = ''), 1500);
   } catch (_) {
-    apkCopyHint.value = 'Failed';
+    apkCopyHint.value = t('editor.failed');
   }
 };
 
@@ -1115,10 +1155,10 @@ const copyWebClientUrl = async () => {
   if (!props.webClientUrl) return;
   try {
     await navigator.clipboard.writeText(props.webClientUrl);
-    webCopyHint.value = 'Copied!';
+    webCopyHint.value = t('editor.copied');
     setTimeout(() => (webCopyHint.value = ''), 1500);
   } catch (_) {
-    webCopyHint.value = 'Failed';
+    webCopyHint.value = t('editor.failed');
   }
 };
 </script>
@@ -1700,7 +1740,7 @@ const copyWebClientUrl = async () => {
                     : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/40'
                 "
               >
-                {{ tab }}
+                {{ t('editor.' + tab) }}
               </button>
             </div>
           </div>
@@ -1917,7 +1957,7 @@ const copyWebClientUrl = async () => {
                 v-model="selectedButton.commandValue"
                 rows="3"
                 spellcheck="false"
-                placeholder='vd: open -a "Google Chrome" "https://github.com"'
+                placeholder='open -a "Google Chrome" "https://github.com"'
                 class="w-full text-[11px] font-mono cyber-input-group bg-transparent px-2.5 py-2 resize-y focus:outline-none"
                 @input="saveButtonSettings"
               ></textarea>

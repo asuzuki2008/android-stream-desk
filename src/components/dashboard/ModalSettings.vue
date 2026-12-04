@@ -97,6 +97,25 @@ const { t } = useI18n({
   messages: {
     ja: {
       usb: {
+        starting: "USB接続を準備中…",
+        restart: "しばらく待っても変わらない場合はアプリを再起動してください。",
+        linked: "USB接続済み（{serial}）",
+        reconnect: "USB経由でスマホが自動的に再接続します。",
+        pending: "未許可のスマホが接続されています",
+        allowHint: "この端末を使用するには、下の一覧で許可してください。",
+        approval: "スマホでUSBデバッグの許可を待っています",
+        prompt: "スマホの確認画面で「常に許可」を選択してください。",
+        installing: "スマホにアプリをインストール中…",
+        noAdb: "ADBが見つかりません",
+        platform: "Android SDK Platform-Toolsを導入するか、server.jsonのadbPathを設定してください。",
+        error: "USB接続エラー",
+        waiting: "USB端末の接続待ち",
+        path: "使用中のADB：{path}",
+        usbTitle: "USBのみ（127.0.0.1）。LANからは接続できません。",
+        lanTitle: "LAN接続（0.0.0.0）。Wi-Fiから接続できます。",
+        linkedRow: "接続済み",
+        connectedRow: "検出済み",
+        offlineRow: "未接続",
         "scope": "接続を受け付ける範囲",
         "local": "このPC内（127.0.0.1）でのみ接続を受け付けます。",
         "usbHint": "スマホとはUSB（adb reverse）で接続してください。",
@@ -226,6 +245,25 @@ const { t } = useI18n({
     },
     en: {
       usb: {
+        starting: "USB bridge starting…",
+        restart: "Restart Companion if this does not change.",
+        linked: "USB linked: {serial}",
+        reconnect: "adb reverse active. Phone reconnects on its own.",
+        pending: "Phone connected, not allowed yet",
+        allowHint: "Allow it below to use it as a deck.",
+        approval: "Phone waiting for USB debugging approval",
+        prompt: "Accept the prompt on the phone and tick \"Always allow\".",
+        installing: "Installing the app on the phone…",
+        noAdb: "adb not found",
+        platform: "Install Android platform-tools or set adbPath in server.json.",
+        error: "USB bridge error",
+        waiting: "Waiting for a phone on USB",
+        path: "Using {path}",
+        usbTitle: "USB only: bind 127.0.0.1, unreachable from the LAN",
+        lanTitle: "LAN: bind 0.0.0.0, reachable over Wi-Fi",
+        linkedRow: "linked",
+        connectedRow: "connected",
+        offlineRow: "not connected",
         "scope": "Listen Scope",
         "local": "Listeners bind 127.0.0.1 only.",
         "usbHint": "Nothing on the LAN can connect; use USB mode (adb reverse).",
@@ -491,8 +529,8 @@ const usbBridgeView = computed(() => {
     return {
       icon: 'lucide:usb',
       classes: 'text-slate-500',
-      label: 'USB bridge starting…',
-      detail: 'Restart Companion if this does not change.',
+      label: t('usb.starting'),
+      detail: t('usb.restart'),
     };
   }
   const linked = s.devices.filter(d => d.reversed).map(d => d.serial);
@@ -501,50 +539,50 @@ const usbBridgeView = computed(() => {
       return {
         icon: 'lucide:usb',
         classes: 'text-emerald-300',
-        label: `USB linked: ${linked.join(', ')}`,
-        detail: 'adb reverse active. Phone reconnects on its own.',
+        label: t('usb.linked', { serial: linked.join(', ') }),
+        detail: t('usb.reconnect'),
       };
     case 'pending':
       return {
         icon: 'lucide:smartphone',
         classes: 'text-amber-300',
-        label: 'Phone connected, not allowed yet',
-        detail: s.message ?? 'この端末を使用するには、下の一覧で許可してください。',
+        label: t('usb.pending'),
+        detail: s.message ?? t('usb.allowHint'),
       };
     case 'unauthorized':
       return {
         icon: 'lucide:smartphone',
         classes: 'text-amber-300',
-        label: 'Phone waiting for USB debugging approval',
-        detail: s.message ?? 'Accept the prompt on the phone and tick "Always allow".',
+        label: t('usb.approval'),
+        detail: s.message ?? t('usb.prompt'),
       };
     case 'installing':
       return {
         icon: 'lucide:download',
         classes: 'text-cyan-300',
-        label: 'Installing the app on the phone…',
+        label: t('usb.installing'),
         detail: s.message ?? '',
       };
     case 'adb-missing':
       return {
         icon: 'lucide:triangle-alert',
         classes: 'text-rose-300',
-        label: 'adb not found',
-        detail: s.message ?? 'Install Android platform-tools or set adbPath in server.json.',
+        label: t('usb.noAdb'),
+        detail: s.message ?? t('usb.platform'),
       };
     case 'error':
       return {
         icon: 'lucide:triangle-alert',
         classes: 'text-rose-300',
-        label: 'USB bridge error',
+        label: t('usb.error'),
         detail: s.message ?? '',
       };
     default:
       return {
         icon: 'lucide:usb',
         classes: 'text-slate-400',
-        label: 'Waiting for a phone on USB',
-        detail: s.adbPath ? `Using ${s.adbPath}` : (s.message ?? ''),
+        label: t('usb.waiting'),
+        detail: s.adbPath ? t('usb.path', { path: s.adbPath }) : (s.message ?? ''),
       };
   }
 });
@@ -559,11 +597,11 @@ const usbDeviceRows = computed(() => {
   const rows = connected.map(d => ({
     serial: d.serial,
     allowed: usbAllowedDevices.value.includes(d.serial),
-    status: d.reversed ? 'linked' : d.state === 'device' ? 'connected' : d.state,
+    status: d.reversed ? t('usb.linkedRow') : d.state === 'device' ? t('usb.connectedRow') : d.state,
   }));
   for (const serial of usbAllowedDevices.value) {
     if (!rows.some(r => r.serial === serial)) {
-      rows.push({ serial, allowed: true, status: 'not connected' });
+      rows.push({ serial, allowed: true, status: t('usb.offlineRow') });
     }
   }
   return rows;
@@ -638,7 +676,7 @@ const onSettingsScroll = (e: Event) => {
         <div
           class="flex items-center gap-3 px-6 py-4 cyber-divider sticky top-0 z-10 bg-slate-950/95 backdrop-blur-md"
         >
-          <img src="/logo.png" alt="Logo" class="h-9 w-9 shrink-0" />
+          <img src="/logo.png" alt="" class="h-9 w-9 shrink-0" />
           <div class="flex-1 min-w-0">
             <h2 class="text-sm font-bold text-slate-50 uppercase tracking-wider">
               {{ t('modal.title') }}
@@ -861,8 +899,8 @@ const onSettingsScroll = (e: Event) => {
                     "
                     :title="
                       serverConfigDraft.loopbackOnly
-                        ? 'USB only: bind 127.0.0.1, unreachable from the LAN'
-                        : 'LAN: bind 0.0.0.0, reachable over Wi-Fi'
+                        ? t('usb.usbTitle')
+                        : t('usb.lanTitle')
                     "
                     @click="serverConfigDraft.loopbackOnly = !serverConfigDraft.loopbackOnly"
                   >
@@ -1107,8 +1145,8 @@ const onSettingsScroll = (e: Event) => {
                 </div>
               </div>
               <p v-else class="text-[10px] text-slate-500 leading-relaxed">
-                {{ t('clientQr.enableWebClientPrefix') }} <strong class="text-slate-300">Web Client</strong> {{ t('clientQr.enableWebClientMid') }}
-                <em>Network</em> {{ t('clientQr.enableWebClientSuffix') }}
+                {{ t('clientQr.enableWebClientPrefix') }} <strong class="text-slate-300">{{ t('groups.clientQr') }}</strong> {{ t('clientQr.enableWebClientMid') }}
+                <em>{{ t('groups.network') }}</em> {{ t('clientQr.enableWebClientSuffix') }}
               </p>
             </section>
 
