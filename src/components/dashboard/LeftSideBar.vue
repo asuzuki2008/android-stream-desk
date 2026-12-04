@@ -18,6 +18,7 @@ interface LinkUrlValidation {
 }
 
 const props = defineProps<{
+  actionOnly?: boolean;
   selectedButtonId: string | null;
   serverIp: string;
   serverPort: number;
@@ -1176,7 +1177,8 @@ const copyWebClientUrl = async () => {
 </script>
 
 <template>
-  <div class="cyber-panel w-80 flex flex-col p-5 gap-5 overflow-y-auto">
+  <div :class="actionOnly ? 'min-w-0' : 'cyber-panel w-80 flex flex-col p-5 gap-5 overflow-y-auto'">
+    <template v-if="!actionOnly">
     <!-- Grid Dimensions -->
     <div class="flex flex-col gap-3">
       <div>
@@ -1431,9 +1433,10 @@ const copyWebClientUrl = async () => {
       </div>
     </div>
 
+    </template>
     <!-- Button Config -->
-    <div class="flex-1 flex flex-col cyber-divider pt-4 gap-4">
-      <div class="flex justify-between flex-col">
+    <div :class="actionOnly ? 'min-w-0' : 'flex-1 flex flex-col cyber-divider pt-4 gap-4'">
+      <div v-if="!actionOnly" class="flex justify-between flex-col">
         <div>
           <div class="inline-flex items-center gap-2">
             <Icon
@@ -1478,6 +1481,7 @@ const copyWebClientUrl = async () => {
       </div>
 
       <div v-if="selectedButton" class="flex flex-col gap-4">
+        <template v-if="!actionOnly">
         <!-- Label -->
         <div class="flex flex-col gap-1.5">
           <label class="cyber-input-label">{{ t('keyConfig.labelText') }}</label>
@@ -1696,6 +1700,7 @@ const copyWebClientUrl = async () => {
           </div>
         </div>
 
+        </template>
         <!-- Monitor Config -->
         <div id="deck-action-editor"
           v-if="selectedButton.buttonKind === 'monitor' && selectedButton.monitorConfig"

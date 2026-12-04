@@ -6,7 +6,7 @@ import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
 import { useLayoutStore } from '../../stores/layout';
 
 const props = defineProps<{ connections: number; qrReady: boolean; selectedId: string | null }>();
-const emit = defineEmits<{ selectButton: [id: string]; showQr: []; editAction: [] }>();
+const emit = defineEmits<{ selectButton: [id: string]; showQr: [] }>();
 const store = useLayoutStore();
 const selected = computed(() => store.currentButtons.find(button => button.id === props.selectedId));
 const icons = [
@@ -54,7 +54,6 @@ function rename(event: Event) {
             </button>
           </div>
         </fieldset>
-        <button class="control" @click="emit('editAction')">{{ selected.buttonKind === 'monitor' ? 'モニター設定を開く' : '実行する操作を設定' }} →</button>
       </section>
     </aside>
     <section class="cyber-panel">
@@ -71,6 +70,7 @@ function rename(event: Event) {
           :selected="selectedId === button.id" :aria-pressed="selectedId === button.id"
           :aria-label="deckButtonLabel(button) || '空きボタン'" @press="emit('selectButton', button.id)" />
       </div>
+      <div v-if="selected" class="inline-editor"><slot /></div>
     </section>
   </main>
 </template>
@@ -85,6 +85,7 @@ nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .control:hover, .control[aria-pressed=true] { border-color:var(--deck-accent); }
 .qr { display:inline-flex; align-items:center; gap:8px; background:white; color:#233c50; font-weight:700; }
 .qr:disabled { opacity:.65; }
+.inline-editor { margin-top:16px; border-top:1px solid var(--deck-line); padding-top:16px; }
 .keys { display:grid; gap:10px; grid-auto-rows:minmax(66px,auto); background:var(--theme-bg); border-radius:12px; padding:12px; }
 label { display:grid; gap:5px; margin:12px 0; }
 fieldset { margin:12px 0; }

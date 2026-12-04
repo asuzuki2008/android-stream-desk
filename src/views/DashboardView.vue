@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { nextTick } from "vue";
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLayoutStore } from '../stores/layout';
@@ -346,11 +345,6 @@ const { t } = useI18n({
 // --- Modal/Dialog Controls ---
 const settingsOpen = ref(false);
 const advanced = ref(false);
-async function editSelectedAction() {
-  advanced.value = true;
-  await nextTick();
-  document.getElementById('deck-action-editor')?.scrollIntoView({ block: 'center' });
-}
 const appPickerOpen = ref(false);
 const guideCenterOpen = ref(false);
 const guideTopic = ref<'browser' | 'shortcut' | 'firewall'>('browser');
@@ -1251,6 +1245,18 @@ onUnmounted(() => {
   tauriUnlisteners.forEach(fn => fn());
   tauriUnlisteners = [];
 });
+const sidebarProps = computed(() => ({
+  serverIp: serverIp.value,
+  serverPort: serverPort.value,
+  apkConnectPayload: apkConnectPayload.value,
+  apkConnectQrSvg: apkConnectQrSvg.value,
+  webClientUrl: webClientUrl.value,
+  webClientQrSvg: webClientQrSvg.value,
+  wsBindError: wsBindError.value,
+  webBindError: webBindError.value,
+  savedServerConfig: savedServerConfig.value,
+  isMac: isMac.value
+}));
 </script>
 
 <template>
@@ -1287,8 +1293,11 @@ onUnmounted(() => {
       <button type="button" @click="advanced = !advanced">{{ advanced ? 'かんたん設定に戻る' : '詳細設定' }}</button>
     </header>
     <QuickDeck v-if="!advanced" :connections="activeConnectionsCount" :qr-ready="!!apkConnectQrSvg" :selected-id="selectedButtonId"
-      @select-button="selectButton" @edit-action="editSelectedAction"
-      @show-qr="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)" />
+      @select-button="selectButton"
+      @show-qr="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)">
+      <LeftSideBar v-if="selectedButtonId" action-only v-bind="sidebarProps" :selected-button-id="selectedButtonId"
+        @open-app-picker="appPickerOpen = true" @open-guide-center="openGuide" />
+    </QuickDeck>
     <main v-if="advanced" class="advanced-workspace">
     <!-- Top Nav HUD Header -->
     <TopNavHudHeader
@@ -1331,16 +1340,7 @@ onUnmounted(() => {
       <!-- Left Sidebar -->
       <LeftSideBar
         v-model:selected-button-id="selectedButtonId"
-        :server-ip="serverIp"
-        :server-port="serverPort"
-        :apk-connect-payload="apkConnectPayload"
-        :apk-connect-qr-svg="apkConnectQrSvg"
-        :web-client-url="webClientUrl"
-        :web-client-qr-svg="webClientQrSvg"
-        :ws-bind-error="wsBindError"
-        :web-bind-error="webBindError"
-        :saved-server-config="savedServerConfig"
-        :is-mac="isMac"
+        v-bind="sidebarProps"
         @open-zoom-modal="openZoomModal"
         @open-app-picker="appPickerOpen = true"
         @open-guide-center="openGuide"
