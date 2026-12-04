@@ -342,3 +342,36 @@
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* Shared desktop settings surfaces. Deck previews retain their selected theme. */
+.cyber-dashboard {
+  --deck-panel: color-mix(in srgb, var(--theme-bg, #10212b) 82%, #709498);
+  --deck-control: color-mix(in srgb, var(--deck-panel) 84%, #7297a1);
+  --deck-line: color-mix(in srgb, var(--deck-panel) 70%, #98b4bd);
+  --deck-muted: #b6c8ce;
+  --deck-accent: var(--theme-accent, #83d7c6);
+  font-family: "Segoe UI", "Yu Gothic UI", sans-serif;
+}
+.cyber-dashboard .cyber-panel, .cyber-dashboard .cyber-modal {
+  background: var(--deck-panel);
+  border: 1px solid var(--deck-line);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.cyber-dashboard .cyber-section-title { font-size: 18px; line-height: 1.4; letter-spacing: normal; }
+.cyber-dashboard .cyber-section-desc, .cyber-dashboard .cyber-input-label { font-size: 12px; color: var(--deck-muted); letter-spacing: normal; }
+.cyber-dashboard :is(.cyber-inset,.cyber-hud,.cyber-action-btn,.cyber-tab-group,.cyber-stepper) {
+  background: var(--deck-control);
+  border-color: var(--deck-line);
+  border-radius: 9px;
+  box-shadow: none;
+}
+.deck-navigation { flex: none; border-bottom: 1px solid var(--deck-line); }
+.advanced-workspace { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; overflow: auto; }
+.advanced-workspace > * { flex-shrink: 0; }
+.advanced-editor { display: flex; flex: 1 0 440px; gap: 16px; min-height: 0; }
+@media(max-width:700px) {
+  .advanced-editor { display: flex; flex-flow: column-reverse; flex-basis: auto; }
+  .advanced-editor > * { width: 100%; flex: none; }
+  .advanced-editor > :last-child { min-height: 340px; }
+}

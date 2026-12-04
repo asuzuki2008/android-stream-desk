@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useLayoutStore } from '../../stores/layout';
 defineProps<{connections: number}>();
+const emit = defineEmits<{ selectButton: [id: string] }>();
 const store = useLayoutStore();
 const editing = ref('');
 const selected = computed(() => store.currentButtons.find(b => b.id === editing.value));
@@ -11,6 +12,7 @@ const label = ref('');
 const path = ref('');
 function edit(id: string) {
   editing.value = id;
+  emit('selectButton', id);
   label.value = selected.value ? deckButtonLabel(selected.value) : '';
   path.value = selected.value?.appPath ?? '';
 }
@@ -32,9 +34,9 @@ function save() {
 <template>
   <main class="quick">
     <div class="panels">
-      <section><h2>スマホを接続</h2><p>上の「QR表示」を押し、Androidの「WindowsのQRで接続」で読み取ってください。</p><p>{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
+      <section class="cyber-panel"><h2 class="cyber-section-title">スマホを接続</h2><p>上の「QR表示」を押し、Androidの「WindowsのQRで接続」で読み取ってください。</p><p>{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
       </section>
-      <section><h2>ボタンを編集</h2><p>アプリを割り当てるボタンを選んでください。</p>
+      <section class="cyber-panel"><h2 class="cyber-section-title">ボタンを編集</h2><p>アプリを割り当てるボタンを選んでください。</p>
         <nav><button v-for="(page,i) in store.layout.pages" :key="page.id" :aria-pressed="i===store.currentPageIndex" @click="store.setPage(i); editing=''">{{ deckPageLabel(page.name ?? '') || 'ページ ' + (i+1) }}</button></nav>
         <div class="keys" :style="{gridTemplateColumns:'repeat('+store.layout.cols+', minmax(0,1fr))'}">
           <button v-for="b in store.currentButtons" :key="b.id" :aria-pressed="editing===b.id" @click="edit(b.id)">
@@ -53,5 +55,17 @@ function save() {
   </main>
 </template>
 <style scoped>
-.quick{overflow:auto;color:#e8f3f4;font-family:system-ui,sans-serif;padding:12px}.quick header,.quick nav{display:flex;align-items:center;gap:8px}.quick header{justify-content:space-between;margin-bottom:20px}.quick h1{font-size:26px;font-weight:700}.quick h2{font-size:20px;font-weight:650}.quick p{color:#b6c8ce;margin:8px 0}.panels{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px}.quick section{border:1px solid #355059;background:#15242d;border-radius:18px;padding:20px}.quick button,.quick input{border:1px solid #45616a;border-radius:9px;padding:8px;color:inherit;background:#22353e}.quick button:hover,.quick button[aria-pressed=true]{border-color:#73e1ca}.quick .qr{background:white;width:min(220px,100%);padding:12px}.qr :deep(svg){width:100%;height:auto}.keys{display:grid;gap:5px;margin:14px 0}.keys button{display:grid;justify-items:center;align-content:center;gap:5px;overflow:hidden;min-height:58px;overflow-wrap:anywhere}.keys img{width:22px;height:22px;object-fit:contain}.quick form{display:grid;gap:8px}.quick label{display:grid;gap:3px}.quick nav{flex-wrap:wrap}@media(max-width:650px){.panels{grid-template-columns:1fr}}
+.quick { overflow: auto; }
+.panels { display: grid; align-items: start; grid-template-columns: minmax(220px,1fr) 2fr; gap: 16px; }
+.quick section { padding: 20px; }
+.quick p { color: var(--deck-muted); margin: 8px 0; }
+.quick nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.quick button, .quick input { border: 1px solid var(--deck-line); border-radius: 9px; padding: 8px; color: inherit; background: var(--deck-control); }
+.quick button:hover, .quick button[aria-pressed=true] { border-color: var(--deck-accent); }
+.keys { display: grid; gap: 6px; }
+.keys button { display: grid; justify-items: center; align-content: center; gap: 5px; overflow: hidden; min-height: 58px; overflow-wrap: anywhere; }
+.keys img { width: 22px; height: 22px; object-fit: contain; }
+.quick form, .quick label { display: grid; gap: 6px; }
+.quick form { margin-top: 16px; }
+@media(max-width:650px) { .panels { grid-template-columns: 1fr; } }
 </style>

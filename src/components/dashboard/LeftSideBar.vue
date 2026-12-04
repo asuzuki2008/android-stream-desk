@@ -526,7 +526,7 @@ watch(selectedButton, newVal => {
   if (newVal) {
     activeTab.value = newVal.actionType;
   }
-});
+}, { immediate: true });
 
 // --- Hex Color Input ---
 const hexDraft = ref<string>('');

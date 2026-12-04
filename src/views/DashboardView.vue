@@ -1249,7 +1249,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="cyber-dashboard h-screen w-screen flex flex-col p-6 overflow-hidden gap-6 antialiased select-none relative"
+    class="cyber-dashboard h-screen w-screen flex flex-col p-4 overflow-hidden gap-4 antialiased select-none relative"
     :style="containerStyle"
   >
     <!-- Ambient background glows -->
@@ -1280,8 +1280,8 @@ onUnmounted(() => {
       </button>
       <button type="button" @click="advanced = !advanced">{{ advanced ? 'かんたん設定に戻る' : '詳細設定' }}</button>
     </header>
-    <QuickDeck v-if="!advanced" :connections="activeConnectionsCount" />
-    <template v-if="advanced">
+    <QuickDeck v-if="!advanced" :connections="activeConnectionsCount" @select-button="selectButton" />
+    <main v-if="advanced" class="advanced-workspace">
     <!-- Top Nav HUD Header -->
     <TopNavHudHeader
       :server-ip="serverIp"
@@ -1319,7 +1319,7 @@ onUnmounted(() => {
     <FirstRunChecklist :first-run-dismissed="firstRunDismissed" @dismiss="dismissFirstRun" />
 
     <!-- Main Content -->
-    <div class="flex flex-1 overflow-hidden gap-6">
+    <div class="advanced-editor">
       <!-- Left Sidebar -->
       <LeftSideBar
         v-model:selected-button-id="selectedButtonId"
@@ -1347,7 +1347,7 @@ onUnmounted(() => {
       />
     </div>
 
-    </template>
+    </main>
     <!-- Settings Modal -->
     <ModalSettings
       v-model="settingsOpen"

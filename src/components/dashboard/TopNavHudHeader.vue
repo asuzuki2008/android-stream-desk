@@ -91,18 +91,8 @@ const emit = defineEmits<{
   <div
     class="cyber-panel flex flex-col md:flex-row gap-3 md:items-center md:justify-between px-4 py-2.5 shadow-xl"
   >
-    <div class="flex items-center gap-2">
-      <img src="/logo.png" :alt="t('header.logoAlt')" class="h-8 w-8" />
-      <div class="flex flex-col leading-none">
-        <span class="text-xs font-bold tracking-tight text-slate-50">{{ t('header.appName') }}</span>
-        <span class="text-[8.5px] text-cyan-400/60 font-bold tracking-wider uppercase mt-0.5"
-          >{{ t('header.tagline') }}</span
-        >
-      </div>
-    </div>
-
-    <!-- Right Header: IP + Settings -->
-    <div class="flex flex-wrap items-center gap-2.5 md:gap-3 justify-end">
+    <!-- Connection status and settings -->
+    <div class="flex flex-wrap items-center gap-2.5 w-full">
       <div class="cyber-hud flex items-center gap-3 px-4 py-2">
         <span
           class="inline-flex h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]"
@@ -205,7 +195,7 @@ const emit = defineEmits<{
       </button>
 
       <button
-        class="cyber-icon-btn cursor-pointer flex items-center justify-center"
+        class="cyber-action-btn cursor-pointer flex items-center justify-center gap-2 px-3 py-1.5"
         @click="emit('openSettings')"
         :title="t('header.settingsTitle')"
       >
@@ -213,6 +203,7 @@ const emit = defineEmits<{
           icon="lucide:settings"
           class="text-lg text-cyan-400/70 hover:text-cyan-300 transition-colors"
         />
+        {{ t('header.settingsTitle') }}
       </button>
     </div>
   </div>
