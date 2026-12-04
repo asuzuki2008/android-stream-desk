@@ -113,7 +113,81 @@ const layoutStore = useLayoutStore();
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      copySuccess: "コピーしました", copyFailure: "コピーできませんでした",
+      "autostart": {
+        "enabledToast": "自動起動を有効にしました",
+        "disabledToast": "自動起動を無効にしました",
+        "setupError": "自動起動を設定できませんでした（{error}）。スタートアップの設定と権限を確認してください。"
+      },
+      "restart": {
+        "initialMessage": "設定を保存して再起動しています…",
+        "restartingTitle": "ネットワーク設定を適用中",
+        "restartFailedTitle": "自動で再起動できませんでした",
+        "restartingSubtitle": "新しい設定で再起動します。",
+        "restartFailedSubtitle": "設定を保存しました。アプリを開き直してください。",
+        "manualChecklistTitle": "手動で再起動する手順",
+        "stopCompanion": "起動中のアプリを終了します。",
+        "rerunDev": "アプリを開き直します。開発中は pnpm tauri dev を再実行します。",
+        "waitForListening": "「接続待ち」と表示されたら、QRを読み取るか接続先をコピーしてください。"
+      },
+      "ports": {
+        "wsPortLabel": "WebSocketポート",
+        "webPortLabel": "ブラウザ用HTTPポート",
+        "mustBeWholeNumber": "{label}には整数を入力してください。",
+        "mustBeInRange": "{label}には1024〜65535を指定してください。",
+        "portsCannotMatch": "ブラウザ接続を有効にするときは別々のポートを指定してください。"
+      },
+      "badge": {
+        "applying": "適用中",
+        "matchesListener": "設定と一致",
+        "bindError": "ポートを使用できません",
+        "portLabel": "ポート {port}",
+        "configSavedNotRunning": "設定を保存しました。接続の受付を開始していません。",
+        "restartPending": "再起動待ち",
+        "wsLabel": "WS {port}",
+        "listenerMismatch": "現在の接続先と設定が一致していません",
+        "listening": "接続待ち",
+        "wsListenerRunning": "WebSocketで接続を受け付けています"
+      },
+      "hint": {
+        "writingConfig": "設定を保存し、再起動を準備しています…",
+        "waitingRestart": "再起動して設定を適用するまでお待ちください。",
+        "noChangesYet": "設定を変更すると保存できます。",
+        "savingWillWrite": "保存すると新しいポートで再起動します。"
+      },
+      "save": {
+        "onlyInDesktopApp": "保存と再起動はデスクトップ版で利用できます。",
+        "savedRestarting": "設定を保存しました。新しいポートで再起動しています…",
+        "devModeMessage": "設定を保存しました。開発中は pnpm tauri dev を再実行してください。",
+        "restartFailed": "設定を保存しましたが再起動できませんでした（{error}）。",
+        "saveFailed": "ネットワーク設定を保存できませんでした（{error}）。"
+      },
+      "accessibility": {
+        "removeStaleEntry": "アプリの署名が変わりました。終了してアクセシビリティ設定の古い登録を削除し、新しいアプリを追加して有効にしてください。",
+        "restartApp": "権限情報を更新するためアプリを開き直してください。",
+        "openSettings": "アクセシビリティ設定で実行中のアプリを許可してください。",
+        "allow": "アクセシビリティ権限は有効です。",
+        "checkDefault": "アクセシビリティ設定で許可済みのアプリを確認してください。"
+      },
+      "clipboard": {
+        "copiedButtonConfig": "「{label}」の設定をコピーしました",
+        "unnamed": "名前なし",
+        "pastedSuccess": "設定を貼り付けました"
+      },
+      "io": {
+        "exportSuccess": "設定をJSONファイルに書き出しました",
+        "exportError": "書き出しに失敗しました（{error}）",
+        "importSuccess": "「{file}」から設定を読み込みました",
+        "importError": "読み込みに失敗しました（{error}）"
+      },
+      "sync": {
+        "synced": "同期済み",
+        "syncedLocally": "このPCに保存済み"
+      }
+    },
     en: {
+      copySuccess: "Copied!", copyFailure: "Failed",
       autostart: {
         enabledToast: 'Successfully enabled start with system',
         disabledToast: 'Successfully disabled start with system',
@@ -840,12 +914,12 @@ const copyZoomModalPayload = async () => {
   if (!zoomModalPayload.value) return;
   try {
     await navigator.clipboard.writeText(zoomModalPayload.value);
-    zoomModalCopyHint.value = 'Copied!';
+    zoomModalCopyHint.value = t('copySuccess');
     setTimeout(() => {
       zoomModalCopyHint.value = '';
     }, 1500);
   } catch (_) {
-    zoomModalCopyHint.value = 'Failed';
+    zoomModalCopyHint.value = t('copyFailure');
   }
 };
 
@@ -860,10 +934,10 @@ const copyAddress = async () => {
   const addr = `${serverIp.value}:${serverPort.value}`;
   try {
     await navigator.clipboard.writeText(addr);
-    copyHint.value = 'Copied!';
+    copyHint.value = t('copySuccess');
     setTimeout(() => (copyHint.value = ''), 1500);
   } catch (_) {
-    copyHint.value = 'Failed';
+    copyHint.value = t('copyFailure');
   }
 };
 
@@ -885,10 +959,10 @@ const copyWebClientUrl = async () => {
   if (!webClientUrl.value) return;
   try {
     await navigator.clipboard.writeText(webClientUrl.value);
-    webCopyHint.value = 'Copied!';
+    webCopyHint.value = t('copySuccess');
     setTimeout(() => (webCopyHint.value = ''), 1500);
   } catch (_) {
-    webCopyHint.value = 'Failed';
+    webCopyHint.value = t('copyFailure');
   }
 };
 
@@ -1198,10 +1272,16 @@ onUnmounted(() => {
       @scroll-to-accessibility="scrollToAccessibilityRecovery"
     />
 
-    <QuickDeck v-if="!advanced" :qr="apkConnectQrSvg" :connections="activeConnectionsCount"
-      @advanced="advanced = true" @zoom="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)" />
+    <header class="deck-navigation">
+      <h1><img src="/logo.png" alt="" width="32" height="32"> Smaho Deck</h1>
+      <button class="deck-qr" type="button" :disabled="!apkConnectQrSvg" aria-haspopup="dialog"
+        @click="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)">
+        <Icon icon="lucide:qr-code" aria-hidden="true" />{{ apkConnectQrSvg ? 'QR表示' : 'QR準備中…' }}
+      </button>
+      <button type="button" @click="advanced = !advanced">{{ advanced ? 'かんたん設定に戻る' : '詳細設定' }}</button>
+    </header>
+    <QuickDeck v-if="!advanced" :connections="activeConnectionsCount" />
     <template v-if="advanced">
-    <button class="self-start text-sm underline" @click="advanced = false">← かんたん設定に戻る</button>
     <!-- Top Nav HUD Header -->
     <TopNavHudHeader
       :server-ip="serverIp"
@@ -1422,4 +1502,9 @@ onUnmounted(() => {
 
 <style>
 @import '../assets/dashboard.css';
+.deck-navigation { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.75rem; }
+.deck-navigation h1 { display:flex; align-items:center; gap:.5rem; margin-right:auto; font-size:1.35rem; font-weight:700; }
+.deck-navigation button { padding:.6rem 1rem; border-radius:.65rem; border:1px solid #667983; }
+.deck-navigation .deck-qr { display:inline-flex; align-items:center; gap:.5rem; background:white; color:#19394e; font-weight:700; }
+.deck-navigation button:disabled { opacity:.65; }
 </style>

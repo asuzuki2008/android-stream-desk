@@ -5,6 +5,12 @@ import { Icon } from '@iconify/vue';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "toast": {
+        "viewRecoveryPanel": "復旧手順を見る",
+        "close": "閉じる"
+      }
+    },
     en: {
       toast: {
         viewRecoveryPanel: 'View recovery panel',

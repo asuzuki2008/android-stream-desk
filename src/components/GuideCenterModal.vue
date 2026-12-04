@@ -6,6 +6,46 @@ import { Icon } from '@iconify/vue';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "guide": {
+        "title": "操作ガイド",
+        "subtitle": "ネットワーク設定とアプリ起動の手順",
+        "close": "閉じる",
+        "nav": {
+          "browser": "ブラウザを開く",
+          "shortcut": "ショートカットを貼り付ける",
+          "firewall": "ファイアウォールとポート"
+        },
+        "browser": {
+          "heading": "ブラウザで指定ページを開く",
+          "description": "Chromeで指定したURLを開くには、次の例をシェルコマンド欄に入力します。",
+          "inUse": "使用中",
+          "useTemplate": "この例を使う"
+        },
+        "shortcut": {
+          "heading": "ショートカットからアプリを登録",
+          "description": "Windowsのショートカットや実行ファイルのパスを使って、デッキにアプリを登録できます。",
+          "step1Title": "ショートカット（.lnk）か実行ファイル（.exe）を探す",
+          "step1Body": "エクスプローラーでデスクトップかインストール先を開きます。",
+          "step2Title": "パスをコピー",
+          "step2Body": "対象を右クリックして「パスのコピー」を選びます。Windows 10ではShiftを押しながら右クリックします。",
+          "step3Title": "アプリ設定を開く",
+          "step3Body": "割り当てたいボタンを選び、「アプリ」タブを開きます。",
+          "step4Title": "パスを貼り付けて保存",
+          "step4Body": "入力欄にCtrl＋Vで貼り付けます。パスを囲む引用符は自動で処理されます。"
+        },
+        "firewall": {
+          "heading": "接続できないとき",
+          "description": "ファイアウォールで接続が遮断されている場合や、ポートが使用中の場合、スマホがオフラインと表示されます。",
+          "step1Title": "Windowsのファイアウォールで接続を許可",
+          "step1Body": "信頼するネットワークでアプリの通信を許可してください。設定はWindows Defender ファイアウォールの「アプリを許可」から確認できます。",
+          "step2Title": "WebSocketのポートを変更",
+          "step2Body": "標準の8089番が使用中の場合はネットワーク設定で空いているポートを指定し、保存します。",
+          "step3Title": "PCとスマホのネットワークを確認",
+          "step3Body": "同じネットワークに接続し、ゲストWi-Fiや端末間通信の制限が有効になっていないか確認します。"
+        }
+      }
+    },
     en: {
       guide: {
         title: 'Guide Center',

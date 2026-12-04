@@ -8,6 +8,21 @@ const connectionStore = useConnectionStore();
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "connectionStatus": {
+        "status": {
+          "connected": "接続済み",
+          "connecting": "接続中…",
+          "error": "接続エラー",
+          "disconnected": "切断しました",
+          "notConnected": "未接続"
+        },
+        "ipPlaceholder": "IPアドレス（例 192.168.1.5）",
+        "portPlaceholder": "ポート",
+        "disconnect": "切断",
+        "connect": "接続"
+      }
+    },
     en: {
       connectionStatus: {
         status: {

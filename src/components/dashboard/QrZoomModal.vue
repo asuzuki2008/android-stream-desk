@@ -8,11 +8,12 @@ const { t } = useI18n({
   messages: {
     ja: {
       "qrZoom": {
-        "scanQrCode": "スマホでQRを読み取ってください",
+        "scanQrCode": "Android版の「WindowsのQRで接続」で読み取ってください",
         "closeModal": "閉じる",
         "connectionLink": "接続情報",
         "copy": "コピー",
-        "zoomInAriaLabel": "{title}を拡大"
+        "zoomInAriaLabel": "{title}を拡大",
+        "scanBankingApp": "決済アプリで読み取ってください"
       }
     },
     en: {

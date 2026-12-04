@@ -96,60 +96,150 @@ const { t } = useI18n({
   useScope: 'local',
   messages: {
     ja: {
+      usb: {
+        "scope": "接続を受け付ける範囲",
+        "local": "このPC内（127.0.0.1）でのみ接続を受け付けます。",
+        "usbHint": "スマホとはUSB（adb reverse）で接続してください。",
+        "lanHint": "同じネットワークのスマホからWi-Fiで接続できます。",
+        "phones": "USB接続中のスマホ",
+        "policy": "許可した端末にUSB接続を設定し、アプリを起動します。",
+        "other": "充電などで接続した他の端末には操作を行いません。",
+        "plug": "USB端末がありません。USBデバッグを有効にして接続してください。",
+        "auto": "アプリを自動インストール",
+        "install": "許可済みの端末にアプリがない場合はインストールします。",
+        "allow": "許可",
+        "remove": "許可を解除",
+        "usbOnly": "USBのみ"
+      },
       "settings": {
         "language": {
           "label": "表示言語",
           "en": "English",
           "vi": "Tiếng Việt"
-        },
-        "modal": {
-          "title": "設定",
-          "subtitle": "ホストとスマホの接続を管理",
-          "close": "閉じる"
-        },
-        "nav": {
-          "ariaLabel": "設定項目",
-          "general": "一般",
-          "network": "ネットワーク",
-          "clientQr": "接続用QR",
-          "permissions": "権限",
-          "updates": "更新",
-          "importExport": "読み込み・書き出し",
-          "about": "このアプリについて"
-        },
-        "general": {
-          "theme": "テーマ",
-          "autostart": "自動起動",
-          "startWithSystem": "Windowsと一緒に起動",
-          "on": "有効",
-          "off": "無効"
-        },
-        "network": {
-          "currentlyRunningPort": "使用中のポート",
-          "portAfterRestart": "再起動後のポート",
-          "httpWebClientPort": "ブラウザ用ポート",
-          "webOn": "有効",
-          "webOff": "無効",
-          "saving": "保存中",
-          "saveAndRestart": "保存して再起動"
-        },
-        "pairing": {
-          "title": "ペアリング",
-          "reset": "接続情報を再発行",
-          "confirmYes": "再発行する",
-          "confirmNo": "キャンセル"
-        },
-        "updates": {
-          "check": "更新を確認",
-          "upToDate": "最新版です"
-        },
-        "importExport": {
-          "exportBtn": "書き出す",
-          "importBtn": "読み込む"
         }
+      },
+      "modal": {
+        "title": "設定とシステム情報",
+        "subtitle": "起動・接続・更新の設定",
+        "close": "閉じる"
+      },
+      "nav": {
+        "ariaLabel": "設定項目"
+      },
+      "groups": {
+        "general": "一般",
+        "network": "ネットワーク",
+        "clientQr": "接続用QR",
+        "permissions": "権限",
+        "updates": "更新",
+        "importExport": "読み込み・書き出し",
+        "about": "このアプリについて"
+      },
+      "general": {
+        "theme": "テーマ",
+        "autostart": "自動起動",
+        "startWithSystem": "Windowsと一緒に起動",
+        "startWithSystemHint": "起動時に通知領域へ格納します",
+        "on": "有効",
+        "off": "無効"
+      },
+      "network": {
+        "currentlyRunningPort": "使用中のポート",
+        "portAfterRestart": "再起動後のポート",
+        "httpWebClientPort": "ブラウザ用HTTPポート",
+        "webOn": "ブラウザ接続あり",
+        "webOff": "ブラウザ接続なし",
+        "saving": "保存中…",
+        "saveAndRestart": "保存して再起動"
+      },
+      "pairing": {
+        "title": "ペアリングコード",
+        "desc": "初回接続時はスマホやブラウザでQRを読み取ります。コードはQRと接続リンクに含まれます。",
+        "reset": "接続情報を再発行",
+        "resetting": "再発行中…",
+        "confirm": "接続済みの端末が切断され、新しいQRの読み取りが必要になります。再発行しますか？",
+        "confirmYes": "再発行する",
+        "confirmNo": "キャンセル",
+        "failed": "再発行できませんでした（{error}）"
+      },
+      "clientQr": {
+        "trustedWifiOnly": "信頼するWi-Fiで使用してください",
+        "copyWebUrl": "ブラウザ用URLをコピー",
+        "zoomTitle": "クリックしてQRを拡大",
+        "zoomAria": "ブラウザ用QR。Enterまたはスペースで拡大",
+        "openOnIpadBrowser": "iPad・ブラウザで開く",
+        "enableWebClientPrefix": "「",
+        "enableWebClientMid": "」を「",
+        "enableWebClientSuffix": "」で有効にするとブラウザ用のURLとQRが表示されます。"
+      },
+      "permissions": {
+        "accessibilityLabel": "アクセシビリティ（macOS）",
+        "accessibilityDesc": "キーボード操作を送信するには、システム設定でアプリに権限を付与してください。",
+        "openSettingsTitle": "アクセシビリティ設定を開く",
+        "openSystemSettings": "システム設定を開く",
+        "detailsPrefix": "実行パスと識別子は「",
+        "detailsBold": "アクセシビリティ権限の修復",
+        "detailsSuffix": "」で確認できます。"
+      },
+      "updates": {
+        "updateLog": "更新履歴",
+        "readyToCheck": "更新を確認できます",
+        "check": "更新を確認",
+        "checking": "確認中…",
+        "upToDate": "最新版です",
+        "updateReady": "バージョン {version} を利用できます",
+        "downloadingPct": "ダウンロード中… {pct}%",
+        "downloadComplete": "ダウンロードが完了しました。インストールしています。",
+        "checkFailed": "更新を確認できませんでした",
+        "updateAvailableText": "バージョン {version} をダウンロードしてインストールしますか？",
+        "openDownloadPage": "ダウンロードページを開く",
+        "downloadAndUpgrade": "ダウンロードして更新",
+        "downloadingEllipsis": "ダウンロード中…"
+      },
+      "importExport": {
+        "exportImportLabel": "レイアウトの書き出し・読み込み",
+        "exportImportHint": "ボタンの設定をJSONファイルで保存・復元します",
+        "exportTitle": "設定をJSONファイルに保存",
+        "exportBtn": "書き出す",
+        "importTitle": "JSONファイルから設定を復元",
+        "importBtn": "読み込む"
+      },
+      "about": {
+        "softwareName": "アプリ名",
+        "appName": "Smaho Deck",
+        "currentVersion": "バージョン",
+        "author": "フォーク元の作者",
+        "authorValue": "aniadev",
+        "license": "ライセンス",
+        "licenseValue": "MITライセンス",
+        "sourceCode": "ソースコード",
+        "githubRepo": "GitHubリポジトリ",
+        "supportDeveloper": "フォーク元の開発者を支援",
+        "supportText": "元のプロジェクトの開発者を支援できます。",
+        "buyCoffee": "Ko-Fiで支援",
+        "momoZoomTitle": "クリックしてMoMoのQRを拡大",
+        "momoZoomAria": "MoMoのQR。クリックして拡大",
+        "supportViaMomo": "MoMoで支援",
+        "momoAlt": "MoMoのQR",
+        "scanMomo": "MoMoで読み取る"
       }
     },
     en: {
+      usb: {
+        "scope": "Listen Scope",
+        "local": "Listeners bind 127.0.0.1 only.",
+        "usbHint": "Nothing on the LAN can connect; use USB mode (adb reverse).",
+        "lanHint": "Listeners bind all interfaces so phones on the LAN can connect over Wi-Fi.",
+        "phones": "USB Phones",
+        "policy": "Only allowed phones get adb reverse and the app launched.",
+        "other": "Any other phone plugged in (e.g. to charge) is left alone.",
+        "plug": "No phone on USB. Plug one in with USB debugging enabled.",
+        "auto": "Auto-install app",
+        "install": "Install the client APK on allowed phones that don't have it yet.",
+        "allow": "Allow",
+        "remove": "Remove",
+        "usbOnly": "USB Only"
+      },
       settings: {
         language: { label: 'Language', en: 'English', vi: 'Vietnamese' },
       },
@@ -419,7 +509,7 @@ const usbBridgeView = computed(() => {
         icon: 'lucide:smartphone',
         classes: 'text-amber-300',
         label: 'Phone connected, not allowed yet',
-        detail: s.message ?? 'Allow it below to use it as a deck.',
+        detail: s.message ?? 'この端末を使用するには、下の一覧で許可してください。',
       };
     case 'unauthorized':
       return {
@@ -749,14 +839,14 @@ const onSettingsScroll = (e: Event) => {
 
                 <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-center">
                   <div class="flex flex-col gap-1">
-                    <span class="cyber-input-label">Listen Scope</span>
+                    <span class="cyber-input-label">{{ t('usb.scope') }}</span>
                     <p class="text-[10px] leading-relaxed text-slate-500">
                       <template v-if="serverConfigDraft.loopbackOnly">
-                        Listeners bind <span class="font-mono text-slate-300">127.0.0.1</span> only.
-                        Nothing on the LAN can connect; use USB mode (<span class="font-mono">adb reverse</span>).
+                        {{ t('usb.local') }}
+                        {{ t('usb.usbHint') }}
                       </template>
                       <template v-else>
-                        Listeners bind all interfaces so phones on the LAN can connect over Wi-Fi.
+                        {{ t('usb.lanHint') }}
                       </template>
                     </p>
                   </div>
@@ -780,7 +870,7 @@ const onSettingsScroll = (e: Event) => {
                       :icon="serverConfigDraft.loopbackOnly ? 'lucide:usb' : 'lucide:wifi'"
                       class="text-sm"
                     />
-                    {{ serverConfigDraft.loopbackOnly ? 'USB Only' : 'LAN' }}
+                    {{ serverConfigDraft.loopbackOnly ? t('usb.usbOnly') : 'LAN' }}
                   </button>
                 </div>
 
@@ -805,13 +895,13 @@ const onSettingsScroll = (e: Event) => {
                   class="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2"
                   data-testid="usb-devices"
                 >
-                  <span class="cyber-input-label">USB Phones</span>
+                  <span class="cyber-input-label">{{ t('usb.phones') }}</span>
                   <p class="text-[10px] leading-relaxed text-slate-500">
-                    Only allowed phones get <span class="font-mono">adb reverse</span> and the app launched.
-                    Any other phone plugged in (e.g. to charge) is left alone.
+                    {{ t('usb.policy') }}
+                    {{ t('usb.other') }}
                   </p>
                   <p v-if="usbDeviceRows.length === 0" class="text-[10px] text-slate-500">
-                    No phone on USB. Plug one in with USB debugging enabled.
+                    {{ t('usb.plug') }}
                   </p>
                   <div
                     v-for="row in usbDeviceRows"
@@ -833,15 +923,15 @@ const onSettingsScroll = (e: Event) => {
                       :disabled="usbPolicySaving"
                       @click="toggleUsbDevice(row.serial)"
                     >
-                      {{ row.allowed ? 'Remove' : 'Allow' }}
+                      {{ row.allowed ? t('usb.remove') : t('usb.allow') }}
                     </button>
                   </div>
 
                   <div class="flex items-center justify-between gap-3 pt-2 cyber-divider">
                     <div class="flex flex-col gap-0.5">
-                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Auto-install app</span>
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">{{ t('usb.auto') }}</span>
                       <span class="text-[10px] leading-relaxed text-slate-500">
-                        Install the client APK on allowed phones that don't have it yet.
+                        {{ t('usb.install') }}
                       </span>
                     </div>
                     <button
@@ -855,7 +945,7 @@ const onSettingsScroll = (e: Event) => {
                       :disabled="usbPolicySaving"
                       @click="toggleUsbAutoInstall"
                     >
-                      {{ usbAutoInstall ? 'On' : 'Off' }}
+                      {{ usbAutoInstall ? t('general.on') : t('general.off') }}
                     </button>
                   </div>
                 </div>

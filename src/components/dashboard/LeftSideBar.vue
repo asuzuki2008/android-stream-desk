@@ -60,7 +60,19 @@ const { t } = useI18n({
         "apkConnectionModalTitle": "スマホ接続用QR",
         "zoomTitle": "QRを拡大",
         "serverStartingUp": "ホストを起動しています",
-        "wsFirewallDetail": "ポートまたはファイアウォールを確認してください。"
+        "wsFirewallDetail": "ポートまたはファイアウォールを確認してください。",
+        "copyApkTitle": "Android用接続情報をコピー",
+        "apkZoomAria": "Android用QR。Enterまたはスペースで拡大",
+        "payloadLabel": "接続情報",
+        "webLanIp": "iPad・ブラウザで開く",
+        "copyWebTitle": "ブラウザ用アドレスをコピー",
+        "webNotEnabled": "ブラウザ接続は無効です",
+        "webPortConflict": "ブラウザ用ポートは使用中です",
+        "enableWebInSettings": "設定でブラウザ接続を有効にしてください",
+        "companionHttpStarting": "HTTPサーバーを起動中です",
+        "webClientLanTitle": "ブラウザ用LAN接続",
+        "webZoomAria": "ブラウザ用QR。Enterまたはスペースで拡大",
+        "urlAddressLabel": "URL"
       },
       "keyConfig": {
         "title": "ボタン設定",
@@ -80,13 +92,37 @@ const { t } = useI18n({
         "cpuUsage": "CPU使用率",
         "ramUsage": "メモリ使用率",
         "actionType": "実行する操作",
-        "updateEvery": "更新間隔（秒）"
+        "updateEvery": "更新間隔（秒）",
+        "copyTitle": "ボタン設定をコピー（Ctrl+C）",
+        "pasteTitle": "ボタン設定を貼り付け（Ctrl+V）",
+        "dupTitle": "空きボタンに複製",
+        "hexPlaceholder": "#rrggbb",
+        "hexTitleValid": "カラーコードを入力（#rgb または #rrggbb）",
+        "hexTitleInvalid": "カラーコードが無効です。入力欄を離れると元に戻ります。",
+        "copyColorTitle": "カラーコードをコピー",
+        "uploadTitle": "PCからPNG・JPEG画像を選ぶ",
+        "sizingTitle": "画像の表示方法",
+        "sizingOriginal": "元のサイズ",
+        "sizingCover": "全面に表示",
+        "sizingContain": "全体を表示",
+        "sizingFill": "引き伸ばす",
+        "searchingAllOf": "{pack} の検索結果（{count}件）",
+        "genshinFrame": "原神フレーム",
+        "frameLabel": "フレーム {frame}"
       },
       "shortcutTab": {
         "label": "ショートカットキー",
         "record": "キーを記録",
         "quickPresets": "候補から選ぶ",
-        "apply": "適用"
+        "apply": "適用",
+        "noKeyAssigned": "例 Ctrl+Shift+T を入力するか「記録」を押してください",
+        "recording": "記録中…",
+        "holdingHint": "キーの組み合わせを押してください（入力中：{preview}）",
+        "assignManually": "OSが先に受け取るキーの組み合わせは手動で指定できます。",
+        "ctrl": "Ctrl",
+        "shift": "Shift",
+        "finalKeyPlaceholder": "キー（例 Q、F4、Space）",
+        "waitingForKeys": "入力待ち…"
       },
       "mediaTab": {
         "systemCommand": "操作",
@@ -101,18 +137,49 @@ const { t } = useI18n({
         "winPathLabel": "実行ファイルのパス",
         "browseApps": "インストール済みアプリから選ぶ",
         "quickAppSelect": "よく使うアプリ",
-        "help": "ヘルプ"
+        "help": "ヘルプ",
+        "macPathLabel": "macOSアプリのパス（.app）",
+        "viewGuideTitle": "ショートカットの登録方法を見る",
+        "macPlaceholder": "例 /Applications/Safari.app",
+        "winPlaceholder": "ショートカットか実行ファイルのパスと引数を貼り付け"
       },
       "commandTab": {
         "shellCommand": "コマンド",
-        "viewExamples": "入力例"
+        "viewExamples": "入力例",
+        "warningPrefix": "コマンドは現在のユーザー権限で実行されます。信頼できるコマンドを指定してください。macOS・Linuxでは ",
+        "warningMid": "、Windowsでは ",
+        "warningSuffix": " を使用します。"
       },
       "linkTab": {
         "websiteUrl": "リンク先URL",
-        "testOpen": "試しに開く"
+        "testOpen": "試しに開く",
+        "opensPrefix": "指定したURL ",
+        "opensSuffix": " を標準ブラウザで開きます。",
+        "urlPassedPrefix": "URLはOSのコマンド（Windowsでは ",
+        "urlPassedMid1": "、macOSでは ",
+        "urlPassedMid2": "、Linuxでは ",
+        "urlPassedSuffix": "）に直接渡されます。"
       },
       "emptyState": {
         "selectKeyHint": "編集するボタンを選んでください"
+      },
+      "toast": {
+        "duplicated": "空きボタンに複製しました",
+        "noEmptySlots": "このページに空きボタンがありません",
+        "pngJpgOnly": "PNGかJPEG画像を選んでください",
+        "imageCompressedWarning": "圧縮後も20KBを超えています。転送に時間がかかる場合があります。",
+        "shortcutResolved": "ショートカットを読み込みました",
+        "shortcutReadFailed": "ショートカットを読み取れませんでした",
+        "pastedShortcutSuccess": "ショートカットを貼り付けました",
+        "nothingToPaste": "貼り付ける内容がありません。アプリ一覧から選んでください",
+        "clipboardReadFailed": "クリップボードを読み取れません。アプリ一覧から選んでください"
+      },
+      "linkValidation": {
+        "enterUrl": "http:// または https:// で始まるURLを入力してください",
+        "onlyHttp": "http:// と https:// に対応しています",
+        "missingHostname": "ホスト名を入力してください",
+        "noCredentials": "認証情報を含むURLは使えません",
+        "invalidUrl": "URLが無効です"
       }
     },
     en: {

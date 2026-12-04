@@ -2,8 +2,7 @@
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useLayoutStore } from '../../stores/layout';
-defineProps<{qr: string; connections: number}>();
-defineEmits<{advanced: []; zoom: []}>();
+defineProps<{connections: number}>();
 const store = useLayoutStore();
 const editing = ref('');
 const selected = computed(() => store.currentButtons.find(b => b.id === editing.value));
@@ -31,11 +30,8 @@ function save() {
 </script>
 <template>
   <main class="quick">
-    <header><h1>Smaho Deck</h1><button @click="$emit('advanced')">詳細設定</button></header>
     <div class="panels">
-      <section><h2>スマホを接続</h2><p>Androidの「WindowsのQRで接続」で読み取ります。</p>
-        <button v-if="qr" class="qr" aria-label="接続用QRを拡大" @click="$emit('zoom')"><span v-html="qr" /></button>
-        <p v-else>接続用QRを準備しています。</p><p>{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
+      <section><h2>スマホを接続</h2><p>上の「QR表示」を押し、Androidの「WindowsのQRで接続」で読み取ってください。</p><p>{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
       </section>
       <section><h2>ボタンを編集</h2><p>アプリを割り当てるボタンを選んでください。</p>
         <nav><button v-for="(page,i) in store.layout.pages" :key="page.id" :aria-pressed="i===store.currentPageIndex" @click="store.setPage(i); editing=''">{{ page.name || 'ページ ' + (i+1) }}</button></nav>

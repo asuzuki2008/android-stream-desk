@@ -6,6 +6,22 @@ import { Icon } from '@iconify/vue';
 const { t } = useI18n({
   useScope: 'local',
   messages: {
+    ja: {
+      "recovery": {
+        "title": "アクセシビリティ権限を修復",
+        "bundleIdentifierFallback": "バンドル識別子",
+        "copiedBundleId": "識別子をコピーしました",
+        "bundleIdUnknown": "識別子不明",
+        "resetSteps": "アプリを終了し、アクセシビリティ設定の古い登録を削除します。新しいアプリを追加して有効にし、再起動して確認してください。",
+        "copyExecutablePath": "実行ファイルのパスをコピー",
+        "couldNotResolve": "取得できません",
+        "devBinary": "開発版",
+        "copyAppBundlePath": "アプリのパスをコピー",
+        "openSettings": "アクセシビリティ設定を開く",
+        "recheckTitle": "権限を再確認",
+        "recheck": "再確認"
+      }
+    },
     en: {
       recovery: {
         title: 'Recover Accessibility permission',

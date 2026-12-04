@@ -18,7 +18,8 @@ const { t } = useI18n({
         "trustedWifiOnly": "信頼できるWi-Fiで使用",
         "syncTitle": "スマホに反映",
         "sync": "同期",
-        "settingsTitle": "設定"
+        "settingsTitle": "設定",
+        "logoAlt": "アプリのロゴ"
       }
     },
     en: {

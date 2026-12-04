@@ -2,8 +2,44 @@
 import { ref, computed, watch, nextTick, onUnmounted } from 'vue';
 import type { InstalledApp } from '../types';
 import { Icon } from '@iconify/vue';
+import { useI18n } from 'vue-i18n';
 import Fuse from 'fuse.js';
 import HighlightedText from './HighlightedText.vue';
+
+const { t } = useI18n({ useScope: "local", messages: {
+  "ja": {
+    "title": "インストール済みアプリ",
+    "updated": "更新済み",
+    "hint": "起動するアプリを選択してください",
+    "refresh": "一覧を更新",
+    "close": "閉じる",
+    "search": "アプリを検索…",
+    "scan": "アプリを検索しています…",
+    "recent": "最近使用したアプリ",
+    "all": "すべてのアプリ",
+    "empty": "該当するアプリがありません",
+    "unavailable": "この環境ではアプリ一覧を利用できません",
+    "windows": "Windowsのレジストリから取得します",
+    "move": "移動",
+    "select": "選択"
+  },
+  "en": {
+    "title": "Browse Installed Apps",
+    "updated": "Updated",
+    "hint": "Select an application to set its path",
+    "refresh": "Refresh list",
+    "close": "Close",
+    "search": "Search apps...",
+    "scan": "Scanning installed apps...",
+    "recent": "Recent",
+    "all": "All apps",
+    "empty": "No apps found",
+    "unavailable": "App browsing not available on this platform",
+    "windows": "Windows registry scan only",
+    "move": "Navigate",
+    "select": "Select"
+  }
+} });
 
 const RECENTS_KEY = 'app-picker:recents';
 const CACHE_KEY = 'app-picker:apps';
@@ -257,22 +293,22 @@ onUnmounted(() => {
           </div>
           <div class="flex-1">
             <h2 class="text-xs font-bold text-slate-50 uppercase tracking-wider">
-              Browse Installed Apps
+              {{ t('title') }}
               <span
                 v-if="cacheUpdated"
                 class="ml-2 text-[9px] font-mono text-emerald-400 animate-pulse"
-              >Updated</span>
+              >{{ t('updated') }}</span>
               <span
                 v-if="loading"
                 class="ml-2 inline-block w-2.5 h-2.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin align-middle"
               ></span>
             </h2>
-            <p class="text-[8px] text-slate-500 mt-0.5">Select an application to set its path</p>
+            <p class="text-[8px] text-slate-500 mt-0.5">{{ t('hint') }}</p>
           </div>
           <button
             type="button"
             class="text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
-            title="Refresh list"
+            :title="t('refresh')"
             @click="refreshApps"
           >
             <Icon icon="lucide:refresh-cw" class="text-sm" />
@@ -280,7 +316,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
-            title="Close"
+            :title="t('close')"
             @click="close"
           >
             <Icon icon="lucide:x" class="text-lg" />
@@ -297,7 +333,7 @@ onUnmounted(() => {
             ref="searchInput"
             v-model="query"
             type="text"
-            placeholder="Search apps..."
+            :placeholder="t('search')"
             spellcheck="false"
             class="w-full pl-9 pr-4 py-2.5 text-[11px] font-semibold bg-slate-900/80 border border-cyan-400/10 rounded-lg text-slate-200 placeholder-slate-600 focus:outline-none focus:border-cyan-400/40 focus:ring-1 focus:ring-cyan-400/20 transition-all"
           />
@@ -309,7 +345,7 @@ onUnmounted(() => {
           class="flex flex-col items-center justify-center py-12 gap-3"
         >
           <div class="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-          <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Scanning installed apps...</span>
+          <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{{ t('scan') }}</span>
         </div>
 
         <!-- App list -->
@@ -319,7 +355,7 @@ onUnmounted(() => {
         >
           <!-- Recents -->
           <div v-if="recents.length > 0 && !query.trim()" class="flex flex-col gap-1">
-            <span class="text-[8px] font-bold uppercase tracking-widest text-slate-500 px-2">Recent</span>
+            <span class="text-[8px] font-bold uppercase tracking-widest text-slate-500 px-2">{{ t('recent') }}</span>
             <div class="flex flex-col gap-0.5">
               <button
                 v-for="(app, idx) in recents"
@@ -344,7 +380,7 @@ onUnmounted(() => {
             <span
               v-if="!query.trim()"
               class="text-[8px] font-bold uppercase tracking-widest text-slate-500 px-2"
-            >All apps ({{ apps.length }})</span>
+            >{{ t('all') }} ({{ apps.length }})</span>
             <button
               v-for="(app, idx) in filteredApps"
               :key="app.path"
@@ -374,7 +410,7 @@ onUnmounted(() => {
               v-if="filteredApps.length === 0"
               class="col-span-1 text-[9px] text-slate-500 font-bold text-center py-8 uppercase"
             >
-              No apps found
+              {{ t('empty') }}
             </p>
           </div>
         </div>
@@ -385,20 +421,20 @@ onUnmounted(() => {
           class="flex flex-col items-center justify-center py-10 gap-2"
         >
           <Icon icon="lucide:monitor-off" class="text-xl text-slate-600" />
-          <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">App browsing not available on this platform</span>
-          <span class="text-[8px] text-slate-600">Windows registry scan only</span>
+          <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{{ t('unavailable') }}</span>
+          <span class="text-[8px] text-slate-600">{{ t('windows') }}</span>
         </div>
 
         <!-- Keyboard hint -->
         <div class="flex items-center gap-4 text-[8px] text-slate-600 font-bold uppercase tracking-wider px-1">
           <span class="flex items-center gap-1">
-            <kbd class="px-1 py-0.5 text-[7px] bg-slate-800 rounded border border-slate-700">↑↓</kbd> Navigate
+            <kbd class="px-1 py-0.5 text-[7px] bg-slate-800 rounded border border-slate-700">↑↓</kbd> {{ t('move') }}
           </span>
           <span class="flex items-center gap-1">
-            <kbd class="px-1 py-0.5 text-[7px] bg-slate-800 rounded border border-slate-700">Enter</kbd> Select
+            <kbd class="px-1 py-0.5 text-[7px] bg-slate-800 rounded border border-slate-700">Enter</kbd> {{ t('select') }}
           </span>
           <span class="flex items-center gap-1">
-            <kbd class="px-1 py-0.5 text-[7px] bg-slate-800 rounded border border-slate-700">Esc</kbd> Close
+            <kbd class="px-1 py-0.5 text-[7px] bg-slate-800 rounded border border-slate-700">Esc</kbd> {{ t('close') }}
           </span>
         </div>
       </div>
