@@ -11,6 +11,7 @@ import 'deck_session.dart';
 void main() => runApp(
   MaterialApp(
     title: 'Smaho Deck',
+    debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xff61daca),
@@ -228,6 +229,8 @@ class _DeckScreenState extends State<DeckScreen> {
                                   for (var r = 0; r < rows; r++)
                                     Expanded(
                                       child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
                                         children: [
                                           for (var c = 0; c < session.cols; c++)
                                             Expanded(
@@ -272,7 +275,8 @@ class _DeckScreenState extends State<DeckScreen> {
                               ),
                             if (session.canRetry)
                               OutlinedButton(
-                                onPressed: () => session.connect(),
+                                onPressed: () =>
+                                    selectHost(active, persist: false),
                                 child: const Text('再接続'),
                               ),
                           ],
