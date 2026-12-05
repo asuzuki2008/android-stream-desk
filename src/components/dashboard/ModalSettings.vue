@@ -10,6 +10,32 @@ import ModalThemeSelector from './ModalThemeSelector.vue';
 import Input from '../ui/Input.vue';
 import { maskPairingToken } from '../../lib/pairingToken';
 
+import { readDesign } from '../../lib/deckDesign';
+import { useLayoutStore } from '../../stores/layout';
+
+const store = useLayoutStore();
+const designFile = ref<HTMLInputElement>();
+const designFeedback = ref('');
+const designFailed = ref(false);
+async function addDesign(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  designFeedback.value = '';
+  designFailed.value = false;
+  try {
+    const design = file.size <= 8192 && readDesign(JSON.parse(await file.text()));
+    if (!design) throw new Error();
+    const customDesigns = [...(store.layout.customDesigns ?? []).filter(d => d.id !== design.id), design];
+    store.updateLayout({ ...store.layout, customDesigns, designId: design.id });
+    designFeedback.value = t('designAdded', { name: design.name });
+  } catch {
+    designFailed.value = true;
+    designFeedback.value = t('designInvalid');
+  } finally {
+    input.value = '';
+  }
+}
 type SettingsGroupId =
   | 'general'
   | 'network'
@@ -96,6 +122,10 @@ const { t } = useI18n({
   useScope: 'local',
   messages: {
     ja: {
+      deckDesign: "デッキデザイン",
+      addDesign: "デザインを追加…",
+      designAdded: "「{name}」を読み込み、デッキに適用しました。",
+      designInvalid: "デザイン定義を読み込めませんでした。形式と値を確認してください。",
       usb: {
         starting: "USB接続を準備中…",
         restart: "しばらく待っても変わらない場合はアプリを再起動してください。",
@@ -244,6 +274,10 @@ const { t } = useI18n({
       }
     },
     en: {
+      deckDesign: "Deck design",
+      addDesign: "Add design…",
+      designAdded: "Loaded and applied “{name}”.",
+      designInvalid: "Could not read the design. Check the format and values.",
       usb: {
         starting: "USB bridge starting…",
         restart: "Restart Companion if this does not change.",
@@ -391,6 +425,10 @@ const { t } = useI18n({
       },
     },
     vi: {
+      deckDesign: "Thiết kế bàn phím",
+      addDesign: "Thêm thiết kế…",
+      designAdded: "Đã tải và áp dụng “{name}”.",
+      designInvalid: "Không đọc được thiết kế. Hãy kiểm tra định dạng và giá trị.",
       settings: {
         language: { label: 'Ngôn ngữ', en: 'Tiếng Anh', vi: 'Tiếng Việt' },
       },
@@ -740,6 +778,13 @@ const onSettingsScroll = (e: Event) => {
                   :active-theme="activeTheme"
                   @set-theme="emit('setTheme', $event)"
                 />
+              </div>
+
+              <div class="flex flex-col items-start gap-2">
+                <span class="cyber-input-label">{{ t('deckDesign') }}</span>
+                <button type="button" class="cyber-action-btn px-3 py-2" @click="designFile?.click()">{{ t('addDesign') }}</button>
+                <input ref="designFile" hidden type="file" accept=".json,application/json" @change="addDesign">
+                <p v-if="designFeedback" :role="designFailed ? 'alert' : 'status'">{{ designFeedback }}</p>
               </div>
 
               <!-- Language -->

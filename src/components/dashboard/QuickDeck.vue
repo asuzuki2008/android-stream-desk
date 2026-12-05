@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { readDesign } from '../../lib/deckDesign';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import GridButton from '../GridButton.vue';
 import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
@@ -10,24 +9,6 @@ const props = defineProps<{ connections: number; qrReady: boolean; selectedId: s
 const emit = defineEmits<{ selectButton: [id: string]; showQr: [] }>();
 const store = useLayoutStore();
 const selected = computed(() => store.currentButtons.find(button => button.id === props.selectedId));
-const designFile = ref<HTMLInputElement>();
-const importError = ref('');
-async function addDesign(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-  importError.value = '';
-  try {
-    const design = file.size <= 8192 && readDesign(JSON.parse(await file.text()));
-    if (!design) throw new Error();
-    const customDesigns = [...(store.layout.customDesigns ?? []).filter(d => d.id !== design.id), design];
-    store.updateLayout({ ...store.layout, customDesigns, designId: design.id });
-  } catch {
-    importError.value = 'デザイン定義を読み込めませんでした。形式と値を確認してください。';
-  } finally {
-    input.value = '';
-  }
-}
 const icons = [
   ['app-window','アプリ'], ['notebook-pen','メモ'], ['folder','フォルダ'], ['globe','ブラウザ'],
   ['terminal','ターミナル'], ['keyboard','キーボード'], ['copy','コピー'], ['clipboard','貼り付け'],
@@ -69,9 +50,6 @@ function rename(event: Event) {
               @change="store.updateLayout({ ...store.layout, designId: design.id })">{{ design.name }}
           </label>
         </fieldset>
-        <button class="control" @click="designFile?.click()">デザインを追加…</button>
-        <input ref="designFile" hidden type="file" accept=".json,application/json" @change="addDesign">
-        <p v-if="importError" role="alert">{{ importError }}</p>
       </section>
       <section v-if="selected" class="cyber-panel" :key="selected.id">
         <h2 class="cyber-section-title">選択中のボタン</h2>
