@@ -1,3 +1,5 @@
+import 'deck_design.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -96,6 +98,7 @@ class DeckSession extends ChangeNotifier {
   List<DeckPage> pages = [];
   bool ready = false;
   final metrics = <String, int>{};
+  DeckDesign design = const DeckDesign();
   int rows = 3;
   int cols = 3;
   bool get canRetry => _endpoint != null && !ready && status != '接続中';
@@ -139,6 +142,7 @@ class DeckSession extends ChangeNotifier {
                     .clamp(1, 6);
                 cols = (payload['cols'] is int ? payload['cols'] as int : 3)
                     .clamp(1, 8);
+                design = DeckDesign.fromLayout(payload['design']);
                 pages = readPages(payload);
                 status = '接続済み';
                 ready = true;

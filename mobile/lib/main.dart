@@ -1,3 +1,5 @@
+import 'deck_design.dart';
+
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -243,6 +245,7 @@ class _DeckScreenState extends State<DeckScreen> {
                                                                   session.cols +
                                                               c],
                                                       size: size,
+                                                      design: session.design,
                                                       metric:
                                                           session
                                                               .metrics[keys[r *
@@ -291,7 +294,8 @@ class _DeckScreenState extends State<DeckScreen> {
   );
 }
 
-class DeckTile extends StatelessWidget {
+class DeckTile extends StatefulWidget {
+  final DeckDesign design;
   final DeckKey button;
   final double size;
   final int? metric;
@@ -299,11 +303,19 @@ class DeckTile extends StatelessWidget {
   const DeckTile({
     super.key,
     required this.button,
+    required this.design,
     required this.size,
     this.metric,
     required this.press,
   });
-  Widget artwork({BoxFit fit = BoxFit.contain}) {
+  @override
+  State<DeckTile> createState() => _DeckTileState();
+}
+
+class _DeckTileState extends State<DeckTile> {
+  bool pressed = false;
+  DeckKey get button => widget.button;
+  Widget artwork({BoxFit fit = BoxFit.contain, Color tint = Colors.white}) {
     if (button.icon.startsWith('data:image/') &&
         button.icon.contains(';base64,')) {
       try {
@@ -323,13 +335,10 @@ class DeckTile extends StatelessWidget {
     if (button.svg.isNotEmpty) {
       return SvgPicture.string(
         button.svg,
-        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
       );
     }
-    return Icon(
-      button.monitor ? Icons.insights : Icons.apps,
-      color: Colors.white,
-    );
+    return Icon(button.monitor ? Icons.insights : Icons.apps, color: tint);
   }
 
   @override
@@ -337,61 +346,114 @@ class DeckTile extends StatelessWidget {
     final hex = button.color.replaceFirst('#', '');
     final rgb = hex.length == 6 ? int.tryParse(hex, radix: 16) : null;
     final color = Color(0xff000000 | (rgb ?? 0x284854));
-    return Material(
-      color: color,
-      shape: const RoundedRectangleBorder(
-        side: BorderSide(color: Color(0x24000000), width: 0.5),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: button.monitor || button.id.isEmpty
-            ? null
-            : () {
-                HapticFeedback.selectionClick();
-                press(button.id);
-              },
-        child:
-            button.icon.startsWith('data:image/') &&
-                ['cover', 'contain', 'fill'].contains(button.sizing)
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  artwork(
-                    fit: button.sizing == 'cover'
-                        ? BoxFit.cover
-                        : button.sizing == 'fill'
-                        ? BoxFit.fill
-                        : BoxFit.contain,
+    final design = widget.design;
+    final neon = design.surface == 'neon';
+    final raised = design.surface == 'raised';
+    final tint = neon
+        ? HSLColor.fromColor(color)
+              .withLightness(.68)
+              .withSaturation(.85)
+              .toColor()
+        : Colors.white;
+    final corners = BorderRadius.circular(design.radius);
+    return Padding(
+      padding: EdgeInsets.all(design.gap / 2),
+      child: Transform.translate(
+        offset: Offset(0, raised && pressed ? 2 : 0),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: neon ? const Color(0xff101923) : color,
+            borderRadius: corners,
+            gradient: raised
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color.alphaBlend(const Color(0x32ffffff), color),
+                      color,
+                      Color.alphaBlend(const Color(0x44000000), color),
+                    ],
+                  )
+                : null,
+            border: raised
+                ? Border.all(color: pressed ? Colors.black38 : Colors.white38)
+                : Border.all(
+                    color: neon ? tint : const Color(0x24000000),
+                    width: neon ? 1 : .5,
                   ),
-                  Center(child: Text(button.label)),
-                ],
-              )
-            : Padding(
-                padding: const EdgeInsets.all(3),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox.square(
-                        dimension: (size * .40).clamp(12, 48).toDouble(),
-                        child: artwork(),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        button.monitor
-                            ? '${button.label}\n${metric ?? "--"}%'
-                            : button.label,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
+            boxShadow: neon
+                ? [BoxShadow(color: tint.withAlpha(90), blurRadius: 4)]
+                : raised && !pressed
+                ? [
+                    const BoxShadow(
+                      color: Colors.black54,
+                      offset: Offset(0, 3),
+                      blurRadius: 1,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: corners,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onHighlightChanged: raised
+                  ? (value) => setState(() => pressed = value)
+                  : null,
+              onTap: button.monitor || button.id.isEmpty
+                  ? null
+                  : () {
+                      HapticFeedback.selectionClick();
+                      widget.press(button.id);
+                    },
+              child:
+                  button.icon.startsWith('data:image/') &&
+                      ['cover', 'contain', 'fill'].contains(button.sizing)
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        artwork(
+                          fit: button.sizing == 'cover'
+                              ? BoxFit.cover
+                              : button.sizing == 'fill'
+                              ? BoxFit.fill
+                              : BoxFit.contain,
+                        ),
+                        Center(child: Text(button.label)),
+                      ],
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox.square(
+                              dimension: (widget.size * .40)
+                                  .clamp(12, 48)
+                                  .toDouble(),
+                              child: artwork(tint: tint),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              button.monitor
+                                  ? '${button.label}\n${widget.metric ?? "--"}%'
+                                  : button.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: tint,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }

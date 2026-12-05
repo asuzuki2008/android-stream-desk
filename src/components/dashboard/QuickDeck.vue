@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { readDesign } from '../../lib/deckDesign';
+import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import GridButton from '../GridButton.vue';
 import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
@@ -9,6 +10,24 @@ const props = defineProps<{ connections: number; qrReady: boolean; selectedId: s
 const emit = defineEmits<{ selectButton: [id: string]; showQr: [] }>();
 const store = useLayoutStore();
 const selected = computed(() => store.currentButtons.find(button => button.id === props.selectedId));
+const designFile = ref<HTMLInputElement>();
+const importError = ref('');
+async function addDesign(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  importError.value = '';
+  try {
+    const design = file.size <= 8192 && readDesign(JSON.parse(await file.text()));
+    if (!design) throw new Error();
+    const customDesigns = [...(store.layout.customDesigns ?? []).filter(d => d.id !== design.id), design];
+    store.updateLayout({ ...store.layout, customDesigns, designId: design.id });
+  } catch {
+    importError.value = 'デザイン定義を読み込めませんでした。形式と値を確認してください。';
+  } finally {
+    input.value = '';
+  }
+}
 const icons = [
   ['app-window','アプリ'], ['notebook-pen','メモ'], ['folder','フォルダ'], ['globe','ブラウザ'],
   ['terminal','ターミナル'], ['keyboard','キーボード'], ['copy','コピー'], ['clipboard','貼り付け'],
@@ -42,6 +61,18 @@ function rename(event: Event) {
         </button>
         <p role="status">{{ connections ? connections + ' 台接続中' : '接続待ち' }}</p>
       </section>
+      <section class="cyber-panel">
+        <fieldset class="designs">
+          <legend class="cyber-section-title">デッキデザイン</legend>
+          <label v-for="design in store.designs" :key="design.id">
+            <input type="radio" name="deck-design" :checked="store.design.id === design.id"
+              @change="store.updateLayout({ ...store.layout, designId: design.id })">{{ design.name }}
+          </label>
+        </fieldset>
+        <button class="control" @click="designFile?.click()">デザインを追加…</button>
+        <input ref="designFile" hidden type="file" accept=".json,application/json" @change="addDesign">
+        <p v-if="importError" role="alert">{{ importError }}</p>
+      </section>
       <section v-if="selected" class="cyber-panel" :key="selected.id">
         <h2 class="cyber-section-title">選択中のボタン</h2>
         <label>ボタン名<input :value="deckButtonLabel(selected)" @change="rename"></label>
@@ -65,7 +96,7 @@ function rename(event: Event) {
           {{ deckPageLabel(page.name ?? '') || 'ページ ' + (i+1) }}
         </button>
       </nav>
-      <div class="keys" :style="{ gridTemplateColumns: 'repeat(' + store.layout.cols + ', minmax(0, 1fr))' }">
+      <div class="keys" :style="{ gap: store.design.gap + 'px', gridTemplateColumns: 'repeat(' + store.layout.cols + ', minmax(0, 1fr))' }">
         <GridButton tile v-for="button in store.currentButtons" :key="button.id" :button="button" compact
           :selected="selectedId === button.id" :aria-pressed="selectedId === button.id"
           :aria-label="deckButtonLabel(button) || '空きボタン'" @press="emit('selectButton', button.id)" />
@@ -86,6 +117,7 @@ nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .qr { display:inline-flex; align-items:center; gap:8px; background:white; color:#233c50; font-weight:700; }
 .qr:disabled { opacity:.65; }
 .inline-editor { margin-top:16px; border-top:1px solid var(--deck-line); padding-top:16px; }
+.designs label { display:flex; align-items:center; gap:9px; cursor:pointer; }
 .keys { display:grid; gap:0; grid-auto-rows:minmax(66px,auto); background:var(--theme-bg); border-radius:0; padding:0; }
 label { display:grid; gap:5px; margin:12px 0; }
 fieldset { margin:12px 0; }

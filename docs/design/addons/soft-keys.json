@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "soft-keys",
+  "name": "ソフトキー",
+  "surface": "raised",
+  "gap": 8,
+  "radius": 18
+}

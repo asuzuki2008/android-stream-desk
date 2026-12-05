@@ -164,6 +164,7 @@ const aspectRatio = computed(() => {
         ]"
         class="preview-grid grid p-0 gap-0 w-full h-[calc(100%-40px)] max-w-full max-h-full items-stretch justify-items-stretch relative z-10 min-h-0 min-w-0"
         :style="{
+          gap: layoutStore.design.gap + 'px',
           gridTemplateColumns: `repeat(${layoutStore.layout.cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${layoutStore.layout.rows}, minmax(0, 1fr))`,
           ...(layoutStore.layout.theme === 'genshin-01'

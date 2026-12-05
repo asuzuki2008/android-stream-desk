@@ -1,3 +1,4 @@
+import type { DeckDesign } from '../lib/deckDesign';
 export type ActionType = 'shortcut' | 'media' | 'app' | 'command' | 'link';
 export type MetricType = 'ram_percent' | 'cpu_percent';
 
@@ -37,6 +38,8 @@ export interface Page {
 }
 
 export interface Layout {
+  designId?: string;
+  customDesigns?: DeckDesign[];
   rows: number;
   cols: number;
   buttons: ButtonConfig[];

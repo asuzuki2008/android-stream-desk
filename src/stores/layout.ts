@@ -1,3 +1,4 @@
+import { builtInDesigns, readDesign } from '../lib/deckDesign';
 import { deckButtonLabel, deckPageLabel } from '../lib/deckLabels';
 import { buildIcon, getIcon } from '@iconify/vue';
 import { defineStore } from 'pinia';
@@ -70,6 +71,8 @@ const migrateLayout = (raw: any): Layout => {
   return {
     rows: raw.rows ?? 3,
     cols: raw.cols ?? 3,
+    designId: typeof raw.designId === 'string' ? raw.designId : 'tile',
+    customDesigns: Array.isArray(raw.customDesigns) ? raw.customDesigns.map(readDesign).filter(Boolean) : [],
     theme: isValidTheme(raw.theme) ? raw.theme : undefined,
     buttons: pages[0]?.buttons ?? [],
     pages,
@@ -165,6 +168,7 @@ const defaultLayout = (): Layout => {
   ];
 
   return {
+    designId: 'default',
     rows: 3,
     cols: 3,
     buttons,
@@ -185,6 +189,8 @@ let wsListenerAttached = false;
 
 export const useLayoutStore = defineStore('layout', () => {
   const layout = ref<Layout>(defaultLayout());
+  const designs = computed(() => [...builtInDesigns, ...(layout.value.customDesigns ?? [])]);
+  const design = computed(() => designs.value.find(d => d.id === layout.value.designId) ?? builtInDesigns[1]);
   const currentPageIndex = ref(0);
   const lastToast = ref<{ kind: 'error' | 'info'; message: string; at: number } | null>(null);
   const currentMetrics = ref<{ ram_percent: number; cpu_percent: number }>({
@@ -372,6 +378,7 @@ export const useLayoutStore = defineStore('layout', () => {
     currentPageIndex.value = Math.max(0, Math.min(idx, layout.value.pages.length - 1));
   };
 
+  let pendingHostSave = Promise.resolve();
   const broadcastSync = () => {
     const withArtwork = (button: ButtonConfig) => {
       const icon = button.icon && getIcon(button.icon);
@@ -381,7 +388,7 @@ export const useLayoutStore = defineStore('layout', () => {
       return { ...labeled, mobileSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${attributes.viewBox}">${body}</svg>` };
     };
     const snapshot = layout.value;
-    const layoutWithArtwork = { ...snapshot, buttons: snapshot.buttons.map(withArtwork),
+    const layoutWithArtwork = { ...snapshot, design: design.value, buttons: snapshot.buttons.map(withArtwork),
       pages: snapshot.pages?.map(page => ({ ...page, mobileName: deckPageLabel(page.name ?? ''), buttons: page.buttons.map(withArtwork) })) };
 
     localStorage.setItem('local_layout', JSON.stringify(layout.value));
@@ -389,11 +396,11 @@ export const useLayoutStore = defineStore('layout', () => {
     try {
       // @ts-ignore
       if (window.__TAURI_INTERNALS__) {
-        import('@tauri-apps/api/core').then(({ invoke }) => {
-          invoke('save_layout_config', { layout: layoutWithArtwork })
-            .then(() => console.log('Saved config to AppData'))
-            .catch(console.error);
-        });
+        const payload = JSON.parse(JSON.stringify(layoutWithArtwork));
+        pendingHostSave = pendingHostSave.then(async () => {
+          const { invoke } = await import('@tauri-apps/api/core');
+          await invoke('save_layout_config', { layout: payload });
+        }).catch(err => console.error('Failed saving deck layout', err));
       }
     } catch (_) {}
 
@@ -521,12 +528,16 @@ export const useLayoutStore = defineStore('layout', () => {
       cols: Math.max(2, Math.min(8, parsed.cols | 0)),
       buttons: sanitized,
       pages: sanitizedPages,
+      designId: parsed.designId,
+      customDesigns: parsed.customDesigns,
       theme: isValidTheme(parsed.theme) ? parsed.theme : undefined,
     }));
   };
 
   return {
     layout,
+    designs,
+    design,
     currentPageIndex,
     currentPage,
     currentButtons,

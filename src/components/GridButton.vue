@@ -127,8 +127,8 @@ function handleClick() {
 </script>
 
 <template>
-  <button v-if="tile" type="button" class="deck-tile" :class="{ chosen: selected, artwork: button.icon?.startsWith('data:') && button.iconSizing && button.iconSizing !== 'normal' }"
-    :style="{ backgroundColor: bgColor }" @click="handleClick" @pointerdown="onPointerDown"
+  <button v-if="tile && layoutStore.design.surface !== 'neon'" type="button" class="deck-tile" :data-surface="layoutStore.design.surface" :class="{ chosen: selected, artwork: button.icon?.startsWith('data:') && button.iconSizing && button.iconSizing !== 'normal' }"
+    :style="{ backgroundColor: bgColor, borderRadius: layoutStore.design.radius + 'px' }" @click="handleClick" @pointerdown="onPointerDown"
     @pointerup="onPointerUp" @pointercancel="onPointerCancel">
     <img v-if="button.icon?.startsWith('data:')" :src="button.icon" alt="" :style="{ objectFit: button.iconSizing === 'normal' ? 'contain' : button.iconSizing }">
     <Icon v-else :icon="button.icon || 'lucide:app-window'" />
@@ -150,6 +150,7 @@ function handleClick() {
       [genshinFrameClass]: layoutStore.layout.theme === 'genshin-01',
     }"
     :style="{
+      borderRadius: tile ? layoutStore.design.radius + 'px' : undefined,
       '--neon': neonColor,
       '--neon-glow': neonGlow,
       backgroundColor:
@@ -382,6 +383,8 @@ function handleClick() {
 .deck-tile { position:relative; }
 .deck-tile.artwork img { position:absolute;inset:0;width:100%;height:100%; }
 .deck-tile.artwork span,.deck-tile.artwork small { position:relative; }
+.deck-tile[data-surface="raised"] { background-image:linear-gradient(170deg,#fff3,transparent 48%,#0003); border:1px solid #ffffff38; border-bottom:4px solid #0007; box-shadow:0 2px 2px #0009,inset 0 1px 1px #fff5; }
+.deck-tile[data-surface="raised"]:active { transform:translateY(2px); border-bottom-width:1px; box-shadow:inset 0 2px 3px #0007; }
 .deck-tile.chosen,.deck-tile:focus-visible { outline:2px solid white;outline-offset:-3px; }
 
 .cyber-btn {
