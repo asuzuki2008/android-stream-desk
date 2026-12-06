@@ -11,6 +11,9 @@ const stockLabels: Record<string, [string, string]> = {
   btn_6: ['Volume (+)', '音量を上げる'],
   btn_7: ['Volume (-)', '音量を下げる'],
   btn_8: ['Terminal', 'ターミナル'],
+  btn_10: ['Mute', 'ミュート'],
+  btn_11: ['Previous track', '前の曲'],
+  btn_12: ['Next track', '次の曲'],
   btn_9: ['Lock screen', '画面をロック'],
 };
 

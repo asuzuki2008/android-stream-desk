@@ -436,7 +436,7 @@ fn get_cached_layout(
 
 fn default_layout() -> Value {
     let rows = 3u32;
-    let cols = 3u32;
+    let cols = 4u32;
     let total = (rows * cols) as usize;
     let buttons: Vec<Value> = (0..total)
         .map(|i| {

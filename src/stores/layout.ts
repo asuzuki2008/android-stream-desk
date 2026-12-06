@@ -164,13 +164,16 @@ const defaultLayout = (): Layout => {
       backgroundColor: '#e11d48',
       actionType: 'shortcut',
       shortcutValue: isMac ? 'Ctrl+Meta+Q' : 'Win+L',
-    }
+    },
+    { id: 'btn_10', label: 'Mute', icon: 'lucide:volume-x', backgroundColor: '#059669', actionType: 'media', mediaAction: 'mute' },
+    { id: 'btn_11', label: 'Previous track', icon: 'lucide:skip-back', backgroundColor: '#334155', actionType: 'media', mediaAction: 'prev' },
+    { id: 'btn_12', label: 'Next track', icon: 'lucide:skip-forward', backgroundColor: '#334155', actionType: 'media', mediaAction: 'next' }
   ];
 
   return {
     designId: 'default',
     rows: 3,
-    cols: 3,
+    cols: 4,
     buttons,
     pages: [{ id: 'page_1', buttons }],
   };

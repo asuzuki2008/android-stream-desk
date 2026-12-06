@@ -126,48 +126,66 @@ class _DeckScreenState extends State<DeckScreen> {
     super.dispose();
   }
 
+  void startDrag(DragStartDetails _) => drag = 0;
+  void updateDrag(DragUpdateDetails e) => drag += e.primaryDelta ?? 0;
+  void endDrag(DragEndDetails e) {
+    final speed = e.primaryVelocity ?? 0;
+    if (hosts.length < 2 || (drag.abs() < 30 && speed.abs() < 350)) return;
+    final distance = drag.abs() >= 30 ? drag : speed;
+    selectHost((active + (distance < 0 ? 1 : -1)) % hosts.length);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: session,
     builder: (context, _) {
+      final sideRail =
+          MediaQuery.orientationOf(context) == Orientation.landscape;
       final pages = session.pages;
       final index = pages.isEmpty ? 0 : selectedPage.clamp(0, pages.length - 1);
       return Scaffold(
         backgroundColor: const Color(0xff0e171d),
         body: SafeArea(
-          child: Column(
+          child: Flex(
+            direction: sideRail ? Axis.horizontal : Axis.vertical,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: (_) => drag = 0,
-                onHorizontalDragUpdate: (e) => drag += e.delta.dx,
-                onHorizontalDragEnd: (e) {
-                  final speed = e.primaryVelocity ?? 0;
-                  if (hosts.length < 2 ||
-                      (drag.abs() < 30 && speed.abs() < 350)) {
-                    return;
-                  }
-                  final dx = drag.abs() >= 30 ? drag : speed;
-                  selectHost((active + (dx < 0 ? 1 : -1)) % hosts.length);
-                },
+                onHorizontalDragStart: sideRail ? null : startDrag,
+                onHorizontalDragUpdate: sideRail ? null : updateDrag,
+                onHorizontalDragEnd: sideRail ? null : endDrag,
+                onVerticalDragStart: sideRail ? startDrag : null,
+                onVerticalDragUpdate: sideRail ? updateDrag : null,
+                onVerticalDragEnd: sideRail ? endDrag : null,
                 child: SizedBox(
-                  height: 48,
-                  child: Row(
+                  height: sideRail ? null : 48,
+                  width: sideRail ? 48 : null,
+                  child: Flex(
+                    direction: sideRail ? Axis.vertical : Axis.horizontal,
                     children: [
-                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: sideRail ? 0 : 12,
+                        height: sideRail ? 12 : 0,
+                      ),
                       Icon(
                         Icons.computer,
                         size: 20,
                         color: session.ready ? const Color(0xff66e3bb) : null,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 8, height: 8),
                       Expanded(
-                        child: Text(
-                          hosts.isEmpty
-                              ? 'Smaho Deck'
-                              : '${hosts[active].authority}  ${active + 1}/${hosts.length}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: RotatedBox(
+                          quarterTurns: sideRail ? 3 : 0,
+                          child: Center(
+                            child: Text(
+                              hosts.isEmpty
+                                  ? 'Smaho Deck'
+                                  : '${hosts[active].authority}  ${active + 1}/${hosts.length}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
                       ),
                       if (pages.isNotEmpty)
@@ -185,14 +203,19 @@ class _DeckScreenState extends State<DeckScreen> {
                               ),
                           ],
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: sideRail ? 2 : 8,
+                              vertical: sideRail ? 10 : 0,
+                            ),
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
                                 maxWidth:
                                     MediaQuery.sizeOf(context).width * .35,
                               ),
                               child: Text(
-                                '${pages[index].name} ▾',
+                                sideRail
+                                    ? '${index + 1}/${pages.length}'
+                                    : '${pages[index].name} ▾',
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
