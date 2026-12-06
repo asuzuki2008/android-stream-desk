@@ -128,12 +128,13 @@ class _DeckScreenState extends State<DeckScreen> {
     var i = hosts.indexWhere(
       (h) => id != null && h.queryParameters['pcId'] == id,
     );
-    if (i < 0)
+    if (i < 0) {
       i = hosts.indexWhere(
         (h) =>
             h.authority == uri.authority &&
             (id == null || h.queryParameters['pcId'] == null),
       );
+    }
     if (i < 0) {
       i = hosts.length;
       hosts.add(uri);
