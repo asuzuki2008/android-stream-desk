@@ -31,7 +31,10 @@ Uri pairingEndpoint(String code) {
     host: host,
     port: port,
     path: '/',
-    queryParameters: {'token': token},
+    queryParameters: {
+      'token': token,
+      if (qr.queryParameters['pcId'] case final String id) 'pcId': id,
+    },
   );
 }
 
@@ -90,6 +93,7 @@ List<DeckPage> readPages(Map layout) {
 
 class DeckSession extends ChangeNotifier {
   Uri? _endpoint;
+  void Function(String id, String name, String color)? onProfile;
   WebSocket? _socket;
   HttpClient? _client;
   Timer? _deadline;
@@ -117,7 +121,11 @@ class DeckSession extends ChangeNotifier {
     final client = _client = HttpClient()..findProxy = (_) => 'DIRECT';
     try {
       final socket = await WebSocket.connect(
-        _endpoint.toString(),
+        _endpoint!
+            .replace(
+              queryParameters: {'token': _endpoint!.queryParameters['token']!},
+            )
+            .toString(),
         customClient: client,
       );
       if (generation != _generation) {
@@ -138,6 +146,17 @@ class DeckSession extends ChangeNotifier {
                 _stop('QRを読み直してください');
               case 'sync_layout' when payload is Map:
                 _deadline?.cancel();
+                final profile = payload['pcProfile'];
+                if (profile is Map &&
+                    profile['id'] is String &&
+                    profile['name'] is String &&
+                    profile['color'] is String) {
+                  onProfile?.call(
+                    profile['id'],
+                    profile['name'],
+                    profile['color'],
+                  );
+                }
                 rows = (payload['rows'] is int ? payload['rows'] as int : 3)
                     .clamp(1, 6);
                 cols = (payload['cols'] is int ? payload['cols'] as int : 3)

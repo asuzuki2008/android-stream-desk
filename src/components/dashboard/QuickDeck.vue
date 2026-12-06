@@ -5,6 +5,14 @@ import GridButton from '../GridButton.vue';
 import { deckButtonLabel, deckPageLabel } from '../../lib/deckLabels';
 import { useLayoutStore } from '../../stores/layout';
 
+import { pcProfile, editProfile } from '../../lib/pcProfile';
+const profile = pcProfile();
+function editPc(field: 'name' | 'color', event: Event) {
+  const input = event.target as HTMLInputElement;
+  editProfile(field, input.value);
+  input.value = pcProfile()[field];
+  store.broadcastSync();
+}
 const props = defineProps<{ connections: number; qrReady: boolean; selectedId: string | null }>();
 const emit = defineEmits<{ selectButton: [id: string]; showQr: [] }>();
 const store = useLayoutStore();
@@ -36,6 +44,8 @@ function rename(event: Event) {
     <aside>
       <section class="cyber-panel">
         <h2 class="cyber-section-title">スマホを接続</h2>
+        <label>PCの表示名<input maxlength="32" :value="profile.name" @change="editPc('name', $event)"></label>
+        <label>PCアイコンの色<input type="color" :value="profile.color" @change="editPc('color', $event)"></label>
         <p>PCとスマホを同じネットワークにつなぎ、Androidの「WindowsのQRで接続」で読み取ります。</p>
         <button class="control qr" :disabled="!qrReady" aria-haspopup="dialog" @click="emit('showQr')">
           <Icon icon="lucide:qr-code" />{{ qrReady ? 'QR表示' : 'QR準備中…' }}

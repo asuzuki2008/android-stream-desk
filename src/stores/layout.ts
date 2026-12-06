@@ -1,6 +1,7 @@
 import { builtInDesigns, readDesign } from '../lib/deckDesign';
 import { deckButtonLabel, deckPageLabel } from '../lib/deckLabels';
 import { buildIcon, getIcon } from '@iconify/vue';
+import { pcProfile } from '../lib/pcProfile';
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { Layout, ButtonConfig, Page } from '../types';
@@ -391,7 +392,7 @@ export const useLayoutStore = defineStore('layout', () => {
       return { ...labeled, mobileSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${attributes.viewBox}">${body}</svg>` };
     };
     const snapshot = layout.value;
-    const layoutWithArtwork = { ...snapshot, design: design.value, buttons: snapshot.buttons.map(withArtwork),
+    const layoutWithArtwork = { ...snapshot, pcProfile: pcProfile(), design: design.value, buttons: snapshot.buttons.map(withArtwork),
       pages: snapshot.pages?.map(page => ({ ...page, mobileName: deckPageLabel(page.name ?? ''), buttons: page.buttons.map(withArtwork) })) };
 
     localStorage.setItem('local_layout', JSON.stringify(layout.value));

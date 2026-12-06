@@ -42,6 +42,20 @@ class _DeckScreenState extends State<DeckScreen> {
   @override
   void initState() {
     super.initState();
+    session.onProfile = (id, name, color) {
+      final uri = hosts[active];
+      final updated = uri.replace(
+        queryParameters: {
+          ...uri.queryParameters,
+          'pcId': id,
+          'name': name,
+          'color': color,
+        },
+      );
+      if (updated == uri) return;
+      hosts[active] = updated;
+      saveHosts();
+    };
     restore();
   }
 
@@ -85,31 +99,41 @@ class _DeckScreenState extends State<DeckScreen> {
     });
     if (pager.hasClients) pager.jumpToPage(0);
     final connection = session.connect(hosts[index]);
-    if (persist) {
-      try {
-        await storage.invokeMethod<void>(
-          'write',
-          jsonEncode({
-            'hosts': hosts.map((h) => h.toString()).toList(),
-            'active': index,
-          }),
-        );
-      } on PlatformException {
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('このPCを端末に保存できませんでした')));
-        }
+    if (persist) await saveHosts();
+    await connection;
+  }
+
+  Future<void> saveHosts() async {
+    try {
+      await storage.invokeMethod<void>(
+        'write',
+        jsonEncode({
+          'hosts': hosts.map((h) => h.toString()).toList(),
+          'active': active,
+        }),
+      );
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('このPCを端末に保存できませんでした')));
       }
     }
-    await connection;
   }
 
   Future<void> pair() async {
     final uri = await Navigator.of(context)
         .push<Uri>(MaterialPageRoute(builder: (_) => const PairScreen()));
     if (uri == null || !mounted) return;
-    var i = hosts.indexWhere((h) => h.authority == uri.authority);
+    final id = uri.queryParameters['pcId'];
+    var i = hosts.indexWhere(
+      (h) => id != null && h.queryParameters['pcId'] == id,
+    );
+    if (i < 0)
+      i = hosts.indexWhere(
+        (h) =>
+            h.authority == uri.authority &&
+            (id == null || h.queryParameters['pcId'] == null),
+      );
     if (i < 0) {
       i = hosts.length;
       hosts.add(uri);
@@ -141,6 +165,11 @@ class _DeckScreenState extends State<DeckScreen> {
     builder: (context, _) {
       final sideRail =
           MediaQuery.orientationOf(context) == Orientation.landscape;
+      final profile = hosts.isEmpty ? null : hosts[active].queryParameters;
+      final color = int.tryParse(
+        (profile?['color'] ?? '').replaceFirst('#', ''),
+        radix: 16,
+      );
       final pages = session.pages;
       final index = pages.isEmpty ? 0 : selectedPage.clamp(0, pages.length - 1);
       return Scaffold(
@@ -171,7 +200,7 @@ class _DeckScreenState extends State<DeckScreen> {
                       Icon(
                         Icons.computer,
                         size: 20,
-                        color: session.ready ? const Color(0xff66e3bb) : null,
+                        color: color == null ? null : Color(0xff000000 | color),
                       ),
                       const SizedBox(width: 8, height: 8),
                       Expanded(
@@ -181,7 +210,7 @@ class _DeckScreenState extends State<DeckScreen> {
                             child: Text(
                               hosts.isEmpty
                                   ? 'Smaho Deck'
-                                  : '${hosts[active].authority}  ${active + 1}/${hosts.length}',
+                                  : '${profile?['name'] ?? '登録済みPC'}  ${active + 1}/${hosts.length}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -338,11 +367,17 @@ class DeckTile extends StatefulWidget {
 class _DeckTileState extends State<DeckTile> {
   bool pressed = false;
   DeckKey get button => widget.button;
+  String? cachedIcon;
+  Uint8List? cachedBytes;
   Widget artwork({BoxFit fit = BoxFit.contain, Color tint = Colors.white}) {
     if (button.icon.startsWith('data:image/') &&
         button.icon.contains(';base64,')) {
       try {
-        final bytes = base64Decode(button.icon.split(',').last);
+        if (cachedIcon != button.icon) {
+          cachedBytes = base64Decode(button.icon.split(',').last);
+          cachedIcon = button.icon;
+        }
+        final bytes = cachedBytes!;
         if (button.icon.startsWith('data:image/svg+xml')) {
           return SvgPicture.memory(bytes, fit: fit);
         }

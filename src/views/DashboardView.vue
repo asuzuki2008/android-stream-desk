@@ -20,6 +20,7 @@ import GuideCenterModal from '../components/GuideCenterModal.vue';
 import TopNavHudHeader from '../components/dashboard/TopNavHudHeader.vue';
 import AccessibilityRecoveryPanel from '../components/dashboard/AccessibilityRecoveryPanel.vue';
 import LeftSideBar from '../components/dashboard/LeftSideBar.vue';
+import { pcProfile } from '../lib/pcProfile';
 import QuickDeck from '../components/dashboard/QuickDeck.vue';
 import MainPreview from '../components/dashboard/MainPreview.vue';
 import ModalSettings from '../components/dashboard/ModalSettings.vue';
@@ -641,13 +642,14 @@ const webClientQrSvg = computed(() =>
 );
 
 const apkConnectPayload = computed(() => {
-  return buildApkEndpointPayload({
+  const base = buildApkEndpointPayload({
     serverIp: serverIp.value,
     pairingToken: pairingToken.value,
     runningWsPort: runningWsPort.value,
     hasPendingServerChanges: hasPendingServerChanges.value,
     hasBindError: hasListenerBindError.value,
   });
+  return base ? base + "&pcId=" + pcProfile().id : "";
 });
 
 const apkConnectQrSvg = computed(() =>
