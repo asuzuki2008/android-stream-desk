@@ -222,6 +222,28 @@ pub struct Layout {
 // Tauri IPC Commands
 // -------------------------------------------------------------
 
+// The window backend installs the small icon. Windows also requests the large
+// icon for task switching. Both slots borrow the icon owned by the window.
+#[tauri::command]
+fn sync_large_window_icon(window: tauri::WebviewWindow) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        #[link(name = "user32")]
+        extern "system" {
+            fn SendMessageW(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize;
+        }
+        let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
+        let icon = unsafe { SendMessageW(hwnd, 0x007f, 0, 0) }; // WM_GETICON, ICON_SMALL
+        if icon == 0 {
+            return Err("Window icon is unavailable".into());
+        }
+        unsafe { SendMessageW(hwnd, 0x0080, 1, icon) }; // WM_SETICON, ICON_BIG
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = window;
+    Ok(())
+}
+
 #[tauri::command]
 async fn save_layout_config(app_handle: AppHandle, layout: Value) -> Result<(), String> {
     let app_dir = app_handle
@@ -1424,6 +1446,7 @@ pub fn run() {
 
     builder
         .invoke_handler(tauri::generate_handler![
+            sync_large_window_icon,
             save_layout_config,
             get_server_config,
             save_server_config,

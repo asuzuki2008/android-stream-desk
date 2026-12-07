@@ -1,6 +1,7 @@
 import template from '../../branding/smaho-deck.svg?raw';
 import { Image as NativeImage } from '@tauri-apps/api/image';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { invoke } from '@tauri-apps/api/core';
 
 export function pcIconUrl(color: string): string {
   const background = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffffff';
@@ -29,6 +30,7 @@ export async function setPcWindowIcon(url: string) {
   const icon = await NativeImage.new(new Uint8Array(rgba.buffer), 128, 128);
   try {
     await getCurrentWindow().setIcon(icon);
+    await invoke('sync_large_window_icon');
   } finally {
     await icon.close();
   }
