@@ -171,6 +171,12 @@ class _DeckScreenState extends State<DeckScreen> {
         (profile?['color'] ?? '').replaceFirst('#', ''),
         radix: 16,
       );
+      final railColor = color == null
+          ? const Color(0xff0e171d)
+          : Color(0xff000000 | color);
+      final railText = railColor.computeLuminance() > .179
+          ? Colors.black
+          : Colors.white;
       final pages = session.pages;
       final index = pages.isEmpty ? 0 : selectedPage.clamp(0, pages.length - 1);
       return Scaffold(
@@ -188,7 +194,8 @@ class _DeckScreenState extends State<DeckScreen> {
                 onVerticalDragStart: sideRail ? startDrag : null,
                 onVerticalDragUpdate: sideRail ? updateDrag : null,
                 onVerticalDragEnd: sideRail ? endDrag : null,
-                child: SizedBox(
+                child: Container(
+                  color: railColor,
                   height: sideRail ? null : 48,
                   width: sideRail ? 48 : null,
                   child: Flex(
@@ -198,12 +205,6 @@ class _DeckScreenState extends State<DeckScreen> {
                         width: sideRail ? 0 : 12,
                         height: sideRail ? 12 : 0,
                       ),
-                      Icon(
-                        Icons.computer,
-                        size: 20,
-                        color: color == null ? null : Color(0xff000000 | color),
-                      ),
-                      const SizedBox(width: 8, height: 8),
                       Expanded(
                         child: RotatedBox(
                           quarterTurns: sideRail ? 3 : 0,
@@ -212,6 +213,7 @@ class _DeckScreenState extends State<DeckScreen> {
                               hosts.isEmpty
                                   ? 'Smaho Deck'
                                   : '${profile?['name'] ?? '登録済みPC'}  ${active + 1}/${hosts.length}',
+                              style: TextStyle(color: railText),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -246,6 +248,7 @@ class _DeckScreenState extends State<DeckScreen> {
                                 sideRail
                                     ? '${index + 1}/${pages.length}'
                                     : '${pages[index].name} ▾',
+                                style: TextStyle(color: railText),
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
@@ -254,6 +257,7 @@ class _DeckScreenState extends State<DeckScreen> {
                         ),
                       IconButton(
                         tooltip: 'PCのQRを読む',
+                        color: railText,
                         onPressed: pair,
                         icon: const Icon(Icons.qr_code_scanner),
                       ),

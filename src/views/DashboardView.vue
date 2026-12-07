@@ -1287,7 +1287,7 @@ const sidebarProps = computed(() => ({
     />
 
     <header class="deck-navigation">
-      <h1><img src="/logo.png" alt="" width="32" height="32"> Smaho Deck</h1>
+      <h1><Icon icon="lucide:monitor" aria-hidden="true" :style="{ color: pcProfile().color }" /><span :title="pcProfile().name">{{ pcProfile().name }}</span></h1>
       <button v-if="advanced" class="deck-qr" type="button" :disabled="!apkConnectQrSvg" aria-haspopup="dialog"
         @click="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)">
         <Icon icon="lucide:qr-code" aria-hidden="true" />{{ apkConnectQrSvg ? 'QR表示' : 'QR準備中…' }}
@@ -1514,6 +1514,9 @@ const sidebarProps = computed(() => ({
 @import '../assets/dashboard.css';
 .deck-navigation { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.75rem; }
 .deck-navigation h1 { display:flex; align-items:center; gap:.5rem; margin-right:auto; font-size:1.35rem; font-weight:700; }
+.deck-navigation h1 { min-width:0; }
+.deck-navigation h1 svg { width:1.5em; height:1.5em; flex:none; }
+.deck-navigation h1 span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .deck-navigation button { padding:.6rem 1rem; border-radius:.65rem; border:1px solid #667983; }
 .deck-navigation .deck-qr { display:inline-flex; align-items:center; gap:.5rem; background:white; color:#19394e; font-weight:700; }
 .deck-navigation button:disabled { opacity:.65; }
