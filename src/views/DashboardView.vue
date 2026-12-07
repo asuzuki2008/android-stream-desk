@@ -21,12 +21,23 @@ import TopNavHudHeader from '../components/dashboard/TopNavHudHeader.vue';
 import AccessibilityRecoveryPanel from '../components/dashboard/AccessibilityRecoveryPanel.vue';
 import LeftSideBar from '../components/dashboard/LeftSideBar.vue';
 import { pcProfile } from '../lib/pcProfile';
+import { pcIconUrl, setPcWindowIcon } from '../lib/pcIcon';
+import { isTauri } from '@tauri-apps/api/core';
 import QuickDeck from '../components/dashboard/QuickDeck.vue';
 import MainPreview from '../components/dashboard/MainPreview.vue';
 import ModalSettings from '../components/dashboard/ModalSettings.vue';
 import ErrorToast from '../components/dashboard/ErrorToast.vue';
 import FirstRunChecklist from '../components/dashboard/FirstRunChecklist.vue';
 import QrZoomModal from '../components/dashboard/QrZoomModal.vue';
+
+const pcIcon = computed(() => pcIconUrl(pcProfile().color));
+if (isTauri() && navigator.userAgent.includes('Windows')) {
+  let pending = Promise.resolve();
+  watch(pcIcon, url => {
+    pending = pending.then(() => setPcWindowIcon(url))
+      .catch(error => console.error('Could not update Windows PC icon', error));
+  }, { immediate: true });
+}
 
 interface ServerConfig {
   wsPort: number;
@@ -1287,7 +1298,7 @@ const sidebarProps = computed(() => ({
     />
 
     <header class="deck-navigation">
-      <h1><Icon icon="lucide:monitor" aria-hidden="true" :style="{ color: pcProfile().color }" /><span :title="pcProfile().name">{{ pcProfile().name }}</span></h1>
+      <h1><img :src="pcIcon" alt="" width="32" height="32"><span :title="pcProfile().name">{{ pcProfile().name }}</span></h1>
       <button v-if="advanced" class="deck-qr" type="button" :disabled="!apkConnectQrSvg" aria-haspopup="dialog"
         @click="openZoomModal('スマホ接続用QR', apkConnectPayload, apkConnectQrSvg)">
         <Icon icon="lucide:qr-code" aria-hidden="true" />{{ apkConnectQrSvg ? 'QR表示' : 'QR準備中…' }}
@@ -1515,7 +1526,7 @@ const sidebarProps = computed(() => ({
 .deck-navigation { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.75rem; }
 .deck-navigation h1 { display:flex; align-items:center; gap:.5rem; margin-right:auto; font-size:1.35rem; font-weight:700; }
 .deck-navigation h1 { min-width:0; }
-.deck-navigation h1 svg { width:1.5em; height:1.5em; flex:none; }
+.deck-navigation h1 img { flex:none; }
 .deck-navigation h1 span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .deck-navigation button { padding:.6rem 1rem; border-radius:.65rem; border:1px solid #667983; }
 .deck-navigation .deck-qr { display:inline-flex; align-items:center; gap:.5rem; background:white; color:#19394e; font-weight:700; }
